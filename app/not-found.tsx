@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   title: {
     absolute: "404…",
   },
-  description: "Oops, page not found.",
   robots: {
     index: false,
     follow: false,
