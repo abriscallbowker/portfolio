@@ -1,5 +1,5 @@
 import {defineField, defineType} from 'sanity'
-import {ImagesIcon} from '@sanity/icons'
+import {ImagesIcon} from '@sanity/icons/Images'
 
 const MONTHS = [
   {title: 'January', value: 1},

@@ -6,7 +6,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-Use Node.js 22.12 or later. Install both the portfolio and Studio dependencies:
+Use Node.js 22.21 or later. Install both the portfolio and Studio dependencies:
 
 ```bash
 npm ci

@@ -1,21 +1,13 @@
-import {ShowcaseCarousel} from "@/components/showcase-carousel";
-import {preloadAboutImages} from "@/lib/preload-about-images";
-import {sanityFetch} from "@/sanity/lib/live";
-import {SCREENSHOTS_QUERY} from "@/sanity/lib/queries";
-import type {ScreenshotItem} from "@/sanity/lib/types";
+import {AboutBio} from "@/components/about-bio";
+import {HomeFooter} from "@/components/site-footer";
 
-export default async function ShowcasePage() {
-  preloadAboutImages();
-  const {data} = await sanityFetch({
-    query: SCREENSHOTS_QUERY,
-    stega: false,
-  });
-
+export default function AboutPage() {
   return (
-    <div className="w-full">
-      <ShowcaseCarousel
-        items={(data as ScreenshotItem[] | null) ?? []}
-      />
-    </div>
+    <>
+      <div className="site-column flex w-full flex-col gap-10">
+        <AboutBio />
+      </div>
+      <HomeFooter />
+    </>
   );
 }

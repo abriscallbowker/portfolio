@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {DocumentTextIcon, PlayIcon} from '@sanity/icons'
+import {DocumentTextIcon} from '@sanity/icons/DocumentText'
+import {PlayIcon} from '@sanity/icons/Play'
 
 export const writing = defineType({
   name: 'writing',

@@ -33,7 +33,7 @@ const showcaseSlideVariants = {
 
 function tabIndex(segment: string | null) {
   if (segment === "writing") return 1;
-  if (segment === "about") return 2;
+  if (segment === "showcase") return 2;
   return 0;
 }
 
@@ -54,7 +54,7 @@ export function SiteEnter({children}: {children: ReactNode}) {
   const {played} = useGreetingReveal();
   const [skipIntro] = useState(played);
   const pathname = usePathname();
-  const isAbout = pathname === "/about";
+  const isAbout = pathname === "/";
   const fillViewport = !isAbout;
 
   return (
@@ -109,10 +109,10 @@ export function PageFade({children}: {children: ReactNode}) {
             when navigation changes again during an exit. */}
         <AnimatePresence custom={direction} mode="wait" initial={false}>
           <motion.div
-            key={segment ?? "showcase"}
+            key={segment ?? "about"}
             className="relative col-start-1 row-start-1 w-full"
             custom={direction}
-            variants={!segment ? showcaseSlideVariants : tabSlideVariants}
+            variants={segment === "showcase" ? showcaseSlideVariants : tabSlideVariants}
             initial="enter"
             animate="center"
             exit="exit"

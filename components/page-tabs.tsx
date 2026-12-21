@@ -6,10 +6,10 @@ import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useCallback, useLayoutEffect, useRef, useState} from "react";
 
-const tabs = [
-  {href: "/", label: "Showcase"},
+export const tabs = [
+  {href: "/", label: "About"},
   {href: "/writing", label: "Writing"},
-  {href: "/about", label: "About"},
+  {href: "/showcase", label: "Showcase"},
 ] as const;
 
 const HOVER_GROW = 0.28;

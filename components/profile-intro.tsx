@@ -3,7 +3,7 @@
 import {AppearFade, AppearPop} from "@/components/appear";
 import {Greeting} from "@/components/greeting";
 import {useGreetingReveal} from "@/components/greeting-reveal";
-import {PageTabs} from "@/components/page-tabs";
+import {PageTabs, tabs} from "@/components/page-tabs";
 import {CategoryFilter} from "@/components/writing-filter";
 import {hoverSpring, tabSlide} from "@/lib/motion";
 import {site} from "@/lib/site";
@@ -11,8 +11,6 @@ import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import Image from "next/image";
 import {usePathname} from "next/navigation";
 import {useRef, useState} from "react";
-
-const tabOrder = ["/", "/writing", "/about"];
 
 // In-flow height so the writing list eases down to reveal the filter.
 // Same tabSlide timing as PageFade keeps the two motions in step.
@@ -40,7 +38,7 @@ export function ProfileIntro({showTabs = false}: {showTabs?: boolean}) {
   const pathname = usePathname();
   const isWriting = pathname === "/writing";
 
-  const tabIndex = tabOrder.indexOf(pathname);
+  const tabIndex = tabs.findIndex((tab) => tab.href === pathname);
   const previousIndex = useRef(tabIndex);
   const directionRef = useRef(1);
   if (tabIndex !== -1 && previousIndex.current !== tabIndex) {

@@ -1,12 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   async redirects() {
     return [
-      {source: "/showcase", destination: "/", permanent: true},
+      {source: "/about", destination: "/", permanent: true},
       {source: "/archive", destination: "/writing", permanent: true},
-      {source: "/gallery", destination: "/", permanent: true},
-      {source: "/products", destination: "/", permanent: true},
+      {source: "/gallery", destination: "/showcase", permanent: true},
+      {source: "/products", destination: "/showcase", permanent: true},
     ];
   },
   images: {
