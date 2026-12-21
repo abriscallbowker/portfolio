@@ -11,20 +11,38 @@ export function AboutBio() {
             href="https://prax.io"
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-[8px] inline-flex items-center gap-1.5 transition-opacity hover:opacity-60 focus-visible:opacity-60"
+            className="group relative ml-[8px] inline-flex items-center gap-1.5"
           >
-            <Image
-              src="/icons/prax.webp"
-              alt=""
-              width={18}
-              height={18}
-              className="size-[18px] shrink-0 rounded-[4px] object-cover"
-            />
-            Prax Industries.
+            <span className="inline-flex items-center gap-1.5 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60">
+              <Image
+                src="/icons/prax.webp"
+                alt=""
+                width={18}
+                height={18}
+                className="size-[18px] shrink-0 rounded-[4px] object-cover"
+              />
+              Prax Industries.
+            </span>
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              aria-hidden="true"
+              width={64}
+              height={36}
+              className="pointer-events-none absolute top-1/2 left-full ml-2 hidden w-16 -translate-y-1/2 origin-left scale-75 rounded-md opacity-0 transition-[scale,opacity] duration-100 ease-out group-hover:scale-100 group-hover:opacity-100 motion-reduce:transition-none md:pointer-fine:block"
+            >
+              <source
+                src="/prax-loop.mp4"
+                type="video/mp4"
+                media="(hover: hover) and (pointer: fine)"
+              />
+            </video>
           </a>
         </p>
-        <p>Previously worked at Caura and JPMorgan.</p>
-        <p>Also ran the product studio Visual Binary.</p>
+        <p>Building the agentic platform for physical industry.</p>
+        <p>I previously worked at Caura and JPMorgan.</p>
         <p>In my spare time, I enjoy running, making music, and cinema.</p>
       </div>
       <SocialLinks />

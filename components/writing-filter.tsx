@@ -177,7 +177,7 @@ export function CategoryFilter() {
         aria-controls={listId}
         onClick={() => (open ? close() : openMenu())}
         onKeyDown={onTriggerKeyDown}
-        className={`inline-flex items-center gap-1 text-body-md text-ink ${
+        className={`inline-flex cursor-pointer items-center gap-1 text-body-md text-ink ${
           open ? "invisible" : ""
         }`}
       >

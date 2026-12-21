@@ -75,7 +75,7 @@ export default async function WritingPage({
 
   return (
     <div className="flex min-h-full flex-col">
-      <NavControl href="/" label="Back to showcase" icon="home" position="left" />
+      <NavControl href="/" label="Back to home" icon="home" position="left" />
       <WritingHeadingNav key={slug} headings={getWritingHeadings(article.body)} />
       <AppearFade delay={0} className="flex flex-1 flex-col">
         <main className="flex flex-1 flex-col items-center pb-16 pt-24">

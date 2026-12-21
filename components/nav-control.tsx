@@ -1,9 +1,7 @@
 "use client";
 
-import {
-  isWritingListPath,
-  usePreviousPathname,
-} from "@/components/route-history";
+import {tabs} from "@/components/page-tabs";
+import {usePreviousPathname} from "@/components/route-history";
 import {HomeIcon, TabBar} from "@/components/tab-bar";
 import {useRouter} from "next/navigation";
 import {useEffect, useState, useSyncExternalStore} from "react";
@@ -34,11 +32,11 @@ export function NavControl({
   const router = useRouter();
   const mounted = useSyncExternalStore(subscribeToClient, clientSnapshot, serverSnapshot);
   const previousPathname = usePreviousPathname();
-  // Only an article opened from Writing returns there. Direct visits and
-  // articles opened from Showcase use the default home destination.
-  const cameFromWriting = icon === "home" && isWritingListPath(previousPathname);
-  const href = cameFromWriting ? "/writing" : defaultHref;
-  const label = cameFromWriting ? "Writing" : defaultLabel;
+  const previousTab = icon === "home"
+    ? tabs.find((tab) => tab.href === previousPathname)
+    : undefined;
+  const href = previousTab?.href ?? defaultHref;
+  const label = previousTab?.label ?? defaultLabel;
   const shortcut = shortcutForIcon[icon];
   const [scrolled, setScrolled] = useState(false);
 

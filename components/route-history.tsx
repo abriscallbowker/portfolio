@@ -200,9 +200,5 @@ export function useShowcaseReturn() {
 }
 
 export function isShowcasePath(pathname: string | null) {
-  return pathname === "/" || pathname === "/showcase";
-}
-
-export function isWritingListPath(pathname: string | null) {
-  return pathname === "/writing";
+  return pathname === "/showcase";
 }

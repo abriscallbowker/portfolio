@@ -127,7 +127,7 @@ export function HomeFooter() {
     <footer className="about-footer relative z-40 -mb-48 flex justify-center pb-10 md:pt-12">
       <div className="site-column hidden w-full items-center justify-between px-4 md:flex">
         <FooterSwap
-          primary="51.51° N, 0.13° W"
+          primary="51.51° N, -0.08° W"
           alternate="Currently working in London"
           align="left"
         />
@@ -144,9 +144,9 @@ export function HomeFooter() {
 
 export function SiteFooter() {
   const pathname = usePathname();
-  const isAbout = pathname === "/about";
+  const isAbout = pathname === "/";
   const isWriting = pathname === "/writing";
-  const isShowcase = pathname === "/" || pathname === "/showcase";
+  const isShowcase = pathname === "/showcase";
   const hideFooter = isAbout || isWriting || isShowcase;
   const [revealed, setRevealed] = useState(false);
 
