@@ -1,5 +1,6 @@
 import { SocialLinks } from "@/components/social-links";
 import Image from "next/image";
+import Link from "next/link";
 
 export function AboutBio() {
   return (
@@ -7,10 +8,9 @@ export function AboutBio() {
       <div className="flex flex-col gap-5 px-4">
         <p className="flex flex-wrap items-center">
           Lead Designer at
-          <a
-            href="https://prax.io"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/writing/joining-prax"
+            scroll={false}
             className="group relative ml-[8px] inline-flex items-center gap-1.5"
           >
             <span className="inline-flex items-center gap-1.5 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60">
@@ -31,7 +31,7 @@ export function AboutBio() {
               aria-hidden="true"
               width={64}
               height={36}
-              className="pointer-events-none absolute top-1/2 left-full ml-2 hidden w-16 -translate-y-1/2 origin-left scale-75 rounded-md opacity-0 transition-[scale,opacity] duration-100 ease-out group-hover:scale-100 group-hover:opacity-100 motion-reduce:transition-none md:pointer-fine:block"
+              className="pointer-events-none absolute top-1/2 left-full ml-2 hidden w-16 -translate-y-1/2 origin-left scale-75 rounded-md opacity-0 transition-[scale,opacity] duration-100 ease-out group-hover:duration-[400ms,100ms] group-hover:ease-[cubic-bezier(0.34,1.8,0.64,1),ease-out] group-hover:scale-100 group-hover:opacity-100 group-active:scale-90 group-active:duration-75 group-active:ease-out motion-reduce:transition-none md:pointer-fine:block"
             >
               <source
                 src="/prax-loop.mp4"
@@ -39,7 +39,7 @@ export function AboutBio() {
                 media="(hover: hover) and (pointer: fine)"
               />
             </video>
-          </a>
+          </Link>
         </p>
         <p>Building the agentic platform for physical industry.</p>
         <p>I previously worked at Caura and JPMorgan.</p>
