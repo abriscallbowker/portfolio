@@ -20,7 +20,7 @@
   --color-subdued: var(--subdued);
   --color-border: var(--border);
   --color-link: var(--link);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-portfolio), var(--font-inter);
   --font-mono: var(--font-geist-mono);
   --font-hand: var(--font-gochi);
   --breakpoint-md: 810px;
@@ -44,7 +44,7 @@ body {
 }
 
 body {
-  font-family: var(--font-inter), Inter, sans-serif;
+  font-family: var(--font-portfolio), var(--font-inter), Inter, sans-serif;
   font-feature-settings:
     "cv01" 1,
     "cv02" 1,
@@ -429,6 +429,11 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   filter: blur(10px);
   transform: translateY(10px);
   animation: greeting-reveal 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Separate flex items lose Inter's r–period kerning in “Bowker.” */
+.greeting__character:last-child {
+  margin-inline-start: -0.0625em;
 }
 
 @keyframes greeting-reveal {
