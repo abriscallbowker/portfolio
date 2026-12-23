@@ -8,7 +8,7 @@ export default function SiteLayout({children}: {children: ReactNode}) {
   return (
     <WritingFilterProvider>
       <SiteEnter>
-        <main className="flex flex-1 flex-col items-center gap-6 pb-48 pt-16 sm:pt-24 [overflow-anchor:none]">
+        <main className="flex flex-1 flex-col items-center gap-6 pb-48 pt-16 has-[.about-footer]:pb-0 sm:pt-24 [overflow-anchor:none]">
           {/* Positioned above the page content so the category menu isn't
               trapped under it while ancestor fades create stacking
               contexts. */}
