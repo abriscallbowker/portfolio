@@ -1,7 +1,7 @@
 export const site = {
   name: "Alex Bowker",
   fullName: "Alex Briscall Bowker",
-  description: "Lead Designer at Prax Industries. Building the agentic platform for physical industry. I previously worked at Caura and JPMorgan.",
+  description: "Designer at Prax Industries. Building the agentic platform for the real world. Previously worked at Caura and JPMorgan.",
   url: "https://alexbowker.com",
   profileImage: "/headshot.webp",
   favicon: "/favicon.png",

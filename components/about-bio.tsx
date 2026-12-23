@@ -7,7 +7,7 @@ export function AboutBio() {
     <div className="flex flex-col gap-8 text-body-md text-ink">
       <div className="flex flex-col gap-5 px-4">
         <p className="flex flex-wrap items-center">
-          Lead Designer at
+          Designer at
           <Link
             href="/writing/joining-prax"
             scroll={false}
@@ -41,8 +41,8 @@ export function AboutBio() {
             </video>
           </Link>
         </p>
-        <p>Building the agentic platform for physical industry.</p>
-        <p>I previously worked at Caura and JPMorgan.</p>
+        <p>Building the agentic platform for the real world.</p>
+        <p>Previously worked at Caura and JPMorgan.</p>
         <p>In my spare time, I enjoy running, making music, and cinema.</p>
       </div>
       <SocialLinks />
