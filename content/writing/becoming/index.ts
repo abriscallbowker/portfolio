@@ -40,11 +40,6 @@ const article: Article = {
     "Uncapped creativity through software + direct business impact = my ideal role.",
     "As the role advances and adapts to new technologies, the premise of applying human creativity to real user problems will remain. ",
     "I have found my role. I aim to contribute, in whatever way I can. ",
-    {
-      type: "image",
-      src: cover,
-      alt: "David (Michelangelo) in Halftone style",
-    },
   ],
 };
 
