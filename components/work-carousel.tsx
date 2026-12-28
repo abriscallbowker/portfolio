@@ -148,6 +148,34 @@ function itemSize(item: ScreenshotItem, opts: LayoutOpts): CardSize {
   return { width: heightCap * aspect, height: heightCap };
 }
 
+function projectCard(width: number, dx: number, rotRadius: number, flatten: boolean) {
+  const theta = Math.max(-MAX_THETA, Math.min(MAX_THETA, dx / rotRadius));
+  const rotateY = flatten ? 0 : theta * (180 / Math.PI);
+  // Distance travelled past the rotation cap. Beyond the cap the ring
+  // compensation freezes (cards keep moving at track speed instead of
+  // clumping) while scale and depth keep easing down toward the edge.
+  const capDist = MAX_THETA * rotRadius;
+  const dist = Math.abs(dx);
+  const overDist = Math.max(0, dist - capDist);
+  const edgeShrink = 1 / (1 + overDist / 480);
+  const scale = flatten
+    ? 1
+    : (0.45 + 0.55 * Math.cos(theta)) * edgeShrink;
+  const translateZ = flatten
+    ? 0
+    : rotRadius * (Math.cos(theta) - 1) * 0.9 - overDist * 0.3;
+  // Project both horizontal edges through the same perspective as CSS.
+  // Packing these edges avoids wider devices leaving larger empty gaps.
+  const projectEdge = (edge: number) => {
+    const localX = edge * scale;
+    const z = translateZ - localX * Math.sin(flatten ? 0 : theta);
+    return (localX * Math.cos(flatten ? 0 : theta)) / (1 - z / 1000);
+  };
+  const left = projectEdge(-width / 2);
+  const right = projectEdge(width / 2);
+  return { dist, rotateY, scale, translateZ, left, right };
+}
+
 function wrapX(value: number, setWidth: number) {
   if (setWidth <= 0) return 0;
   const wrapped = value % setWidth;
@@ -356,6 +384,28 @@ export function WorkCarousel({
     () => layoutSet(items, gap, layoutOpts),
     [gap, items, layoutOpts],
   );
+  // Keep the mask fixed while scrolling, even across loop boundaries.
+  // On resize, project the opening neighbours again at their new sizes.
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    const { widths, setWidth } = layout;
+    if (!container || !md || !containerWidth || !widths.length) return;
+
+    const index = Math.max(0, items.findIndex((item) => item.id === requestedActiveId));
+    const radius = Math.max(220, setWidth / widths.length / SLOT_ANGLE);
+    const inset = (side: -1 | 1) => {
+      const width = widths[(index + side + widths.length) % widths.length];
+      const dx = side * (widths[index] / 2 + gap + width / 2);
+      const { left, right } = projectCard(width, dx, radius, reduceMotion);
+      // The packed cards have a constant gap. Fade to zero halfway
+      // through the gap beyond the first neighbour.
+      const reach = widths[index] / 2 + gap + (right - left) + gap / 2;
+      return Math.max(0, containerWidth / 2 - reach);
+    };
+    container.style.setProperty("--fade-left", `${inset(-1)}px`);
+    container.style.setProperty("--fade-right", `${inset(1)}px`);
+  }, [containerWidth, gap, items, layout, md, reduceMotion, requestedActiveId]);
+
   const trackHeight = layout.sizes.reduce(
     (max, size) => Math.max(max, size.height),
     MIN_CARD_HEIGHT,
@@ -442,32 +492,9 @@ export function WorkCarousel({
       const width = widths[index % widths.length];
       const itemCenter = cursor + width / 2;
       const dx = itemCenter - viewCenter;
-      const theta = Math.max(-MAX_THETA, Math.min(MAX_THETA, dx / rotRadius));
-      const rotateY = flatten ? 0 : theta * (180 / Math.PI);
-      // Distance travelled past the rotation cap. Beyond the cap the ring
-      // compensation freezes (cards keep moving at track speed instead of
-      // clumping) while scale and depth keep easing down toward the edge.
-      const capDist = MAX_THETA * rotRadius;
-      const dist = Math.abs(dx);
-      const overDist = Math.max(0, dist - capDist);
-      const edgeShrink = 1 / (1 + overDist / 480);
-      const scale = flatten
-        ? 1
-        : (0.45 + 0.55 * Math.cos(theta)) * edgeShrink;
-      const translateZ = flatten
-        ? 0
-        : rotRadius * (Math.cos(theta) - 1) * 0.9 - overDist * 0.3;
-      // Project both horizontal edges through the same perspective as CSS.
-      // Packing these edges avoids wider devices leaving larger empty gaps.
-      const projectEdge = (edge: number) => {
-        const localX = edge * scale;
-        const z = translateZ - localX * Math.sin(flatten ? 0 : theta);
-        return (localX * Math.cos(flatten ? 0 : theta)) / (1 - z / 1000);
-      };
-      const left = projectEdge(-width / 2);
-      const right = projectEdge(width / 2);
+      const projection = projectCard(width, dx, rotRadius, flatten);
       cursor += width + currentGap;
-      return [{ el, parent, itemCenter, dist, rotateY, scale, translateZ, left, right, packedCenter: 0 }];
+      return [{ el, parent, itemCenter, ...projection, packedCenter: 0 }];
     });
 
     let previous: (typeof projectedCards)[number] | undefined;
@@ -484,8 +511,10 @@ export function WorkCarousel({
     let anchorOffset = 0;
     if (projectedCards.length > 0) {
       const afterIndex = projectedCards.findIndex((card) => card.itemCenter >= viewCenter);
-      const after = projectedCards[afterIndex < 0 ? projectedCards.length - 1 : afterIndex];
-      const before = projectedCards[Math.max(0, afterIndex < 0 ? projectedCards.length - 1 : afterIndex - 1)];
+      const end = afterIndex < 0 ? projectedCards.length - 1 : afterIndex;
+      const start = Math.max(0, end - 1);
+      const after = projectedCards[end];
+      const before = projectedCards[start];
       const span = after.itemCenter - before.itemCenter;
       const progress = span > 0 ? Math.max(0, Math.min(1, (viewCenter - before.itemCenter) / span)) : 0;
       anchorOffset = before.itemCenter - before.packedCenter
