@@ -305,11 +305,6 @@ body {
   bottom: 0;
 }
 
-/* Keep the Canvas tools above the bottom glass. */
-body:has(.about-canvas) .progressive-blur-wrap--bottom {
-  z-index: 10;
-}
-
 .progressive-blur {
   position: relative;
   width: 100%;
@@ -368,16 +363,11 @@ body:has(.about-canvas) .progressive-blur-wrap--bottom {
   }
 }
 
-.work-carousel {
-  /* Constrained view: cards hard-clip at the inner view's boundary (the
-     overflow-x-clip element inside) and the edge blur strips overhang it. */
-  max-width: min(820px, 76vw);
-}
-
-/* Fade the cards themselves as they approach the desktop clip boundary.
-   Keep the mask on the viewport so the overhanging blur can still sample
-   the page background beyond it. */
 @media (min-width: 1025px) {
+  .work-carousel {
+    max-width: min(820px, 76vw);
+  }
+
   .work-viewport {
     mask-image: linear-gradient(
       to right,
@@ -394,128 +384,6 @@ body:has(.about-canvas) .progressive-blur-wrap--bottom {
       transparent
     );
   }
-}
-
-/* Progressive blur at the clipped edges: two stacked backdrop-blur layers
-   per side, each masked with a linear gradient so the blur ramps up toward
-   the edge, complementing the desktop opacity fade.
-
-   The strips overhang the view's clip line by --edge-blur-overhang because
-   WebKit clamps a backdrop blur's sampling at the element's own boundary:
-   if that boundary sits exactly on the clip line, the abruptly-ending card
-   pixels get clamped and smeared into visible streaks (Safari on iPad/Mac).
-   With the overhang, the element's boundary sits over the plain page
-   background and the clip line falls inside the sampled region, so the
-   blur resolves cleanly. The extra area is invisible: blurred page
-   background over a solid page-color fill. Masking (unlike overflow
-   clipping) happens after the filter, so it doesn't reintroduce the
-   boundary. */
-.work-edge-blur {
-  --edge-blur-width: clamp(56px, 9vw, 128px);
-  --edge-blur-overhang: 56px;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 10;
-  width: calc(var(--edge-blur-width) + var(--edge-blur-overhang));
-  pointer-events: none;
-}
-
-.work-edge-blur::before,
-.work-edge-blur::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-/* Full-bleed gallery (no clipping, no edge blur) on phones and tablets,
-   up to and including portrait 12.9" iPad Pro (1024px). */
-@media (max-width: 1024px) {
-  .work-carousel {
-    max-width: none;
-  }
-
-  .work-edge-blur {
-    display: none;
-  }
-}
-
-.work-edge-blur--left {
-  left: calc(-1 * var(--edge-blur-overhang));
-  background: linear-gradient(
-    to right,
-    var(--background) var(--edge-blur-overhang),
-    transparent
-  );
-}
-
-.work-edge-blur--right {
-  right: calc(-1 * var(--edge-blur-overhang));
-  background: linear-gradient(
-    to left,
-    var(--background) var(--edge-blur-overhang),
-    transparent
-  );
-}
-
-.work-edge-blur--left::before {
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  mask-image: linear-gradient(
-    to right,
-    black var(--edge-blur-overhang),
-    transparent
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    black var(--edge-blur-overhang),
-    transparent
-  );
-}
-
-.work-edge-blur--left::after {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  mask-image: linear-gradient(
-    to right,
-    black var(--edge-blur-overhang),
-    transparent calc(var(--edge-blur-overhang) + 0.55 * var(--edge-blur-width))
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    black var(--edge-blur-overhang),
-    transparent calc(var(--edge-blur-overhang) + 0.55 * var(--edge-blur-width))
-  );
-}
-
-.work-edge-blur--right::before {
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  mask-image: linear-gradient(
-    to left,
-    black var(--edge-blur-overhang),
-    transparent
-  );
-  -webkit-mask-image: linear-gradient(
-    to left,
-    black var(--edge-blur-overhang),
-    transparent
-  );
-}
-
-.work-edge-blur--right::after {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  mask-image: linear-gradient(
-    to left,
-    black var(--edge-blur-overhang),
-    transparent calc(var(--edge-blur-overhang) + 0.55 * var(--edge-blur-width))
-  );
-  -webkit-mask-image: linear-gradient(
-    to left,
-    black var(--edge-blur-overhang),
-    transparent calc(var(--edge-blur-overhang) + 0.55 * var(--edge-blur-width))
-  );
 }
 
 .work-card-slot {
@@ -581,6 +449,14 @@ body:has(.about-canvas) .progressive-blur-wrap--bottom {
   visibility: hidden;
 }
 
+@supports (-webkit-hyphens: none) {
+  @media (pointer: coarse) {
+    .work-gallery-panel {
+      box-shadow: none;
+    }
+  }
+}
+
 /* Let the cover and caption move across the panel edge before clipping
    the scrollable gallery to the rounded corners. */
 .work-gallery [data-entering] {
@@ -607,17 +483,16 @@ body:has(.about-canvas) .progressive-blur-wrap--bottom {
   to { opacity: 1; }
 }
 
-html:has(.work-gallery[open]) {
+html[data-work-locked] {
   overflow: hidden;
-  padding-inline-end: var(--work-scrollbar-width, 0px);
+  overscroll-behavior: none;
 }
 
-@supports (-webkit-hyphens: none) {
-  /* WebKit smears clamped edge pixels of a masked backdrop blur into
-     visible streaks over the carousel's clip line, so drop the blur layers
-     and keep only the gradient fade. */
-  .work-edge-blur::before,
-  .work-edge-blur::after {
-    display: none;
-  }
+/* Pin the page independently of the native dialog's open state. WebKit
+   can scroll an overflow-hidden root while transferring focus. */
+html[data-work-locked] body {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--work-page-top);
+  padding-inline-end: var(--work-scrollbar-width, 0px);
 }

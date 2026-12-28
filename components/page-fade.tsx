@@ -6,7 +6,7 @@ import {tabs, useTabDirection} from "@/components/page-tabs";
 import {appearFade, tabSlide} from "@/lib/motion";
 import {LayoutRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {AnimatePresence, motion} from "motion/react";
-import {usePathname, useSelectedLayoutSegment} from "next/navigation";
+import {useSelectedLayoutSegment} from "next/navigation";
 import {useContext, useState, type ReactNode} from "react";
 
 const tabSlideVariants = {
@@ -52,12 +52,9 @@ function FrozenRouter({children}: {children: ReactNode}) {
 export function SiteEnter({children}: {children: ReactNode}) {
   const {played} = useGreetingReveal();
   const [skipIntro] = useState(played);
-  const isCanvas = usePathname() === "/canvas";
 
   return (
-    <div
-      className={`flex flex-col ${isCanvas ? "relative z-[25] min-h-dvh" : "min-h-full"}`}
-    >
+    <div className="flex min-h-full flex-col">
       <AppearFade
         delay={0}
         instant={!skipIntro}
@@ -74,11 +71,10 @@ export function PageFade({children}: {children: ReactNode}) {
   const [skipIntro] = useState(played);
   const segment = useSelectedLayoutSegment();
   const direction = useTabDirection(tabIndex(segment));
-  const isCanvas = segment === "canvas";
 
   return (
     <motion.div
-      className={isCanvas ? "flex w-full flex-1 flex-col" : "w-full"}
+      className="w-full"
       initial={skipIntro ? false : {opacity: 0}}
       animate={{opacity: ready ? 1 : 0}}
       transition={appearFade}
@@ -90,7 +86,7 @@ export function PageFade({children}: {children: ReactNode}) {
         <AnimatePresence custom={direction} mode="wait" initial={false}>
           <motion.div
             key={segment ?? "work"}
-            className={`relative col-start-1 row-start-1 w-full ${isCanvas ? "flex flex-col" : ""}`}
+            className="relative col-start-1 row-start-1 w-full"
             custom={direction}
             variants={segment === null ? workSlideVariants : tabSlideVariants}
             initial="enter"
