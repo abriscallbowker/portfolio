@@ -994,6 +994,7 @@ function WorkGallery({
   const heroRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -1015,11 +1016,25 @@ function WorkGallery({
     const animations: Animation[] = [];
     if (!reduceMotion) {
       const timing = {duration: 460, easing: "cubic-bezier(.22, 1, .36, 1)"};
+      const initialScale = 0.88;
       const panel = panelRef.current!.animate(
-        [{transform: "scale(.88)", opacity: 0}, {transform: "scale(1)", opacity: 1}],
+        [{transform: `scale(${initialScale})`, opacity: 0}, {transform: "scale(1)", opacity: 1}],
         timing,
       );
       animations.push(panel);
+      // Shared easing makes this offset track panel growth, even on tall screens.
+      const close = closeRef.current!;
+      const inset = Math.min(close.offsetTop, dialog.clientWidth - close.offsetLeft - close.offsetWidth);
+      const initialGap = Math.max(dialog.clientWidth, dialog.clientHeight) * (1 - initialScale) / 2;
+      const revealAt = Math.max(0, 1 - inset / initialGap);
+      animations.push(close.animate(
+        [
+          {transform: "scale(0)"},
+          {transform: "scale(0)", offset: revealAt},
+          {transform: "scale(1)"},
+        ],
+        timing,
+      ));
       scroller.dataset.entering = "";
       panel.onfinish = () => {
         delete scroller.dataset.entering;
@@ -1083,6 +1098,7 @@ function WorkGallery({
         className="work-gallery-panel absolute inset-0 rounded-[inherit] border border-border bg-background shadow-[0_24px_80px_rgb(0_0_0/0.14),0_4px_16px_rgb(0_0_0/0.05)]"
       />
       <button
+        ref={closeRef}
         type="button"
         aria-label="Close gallery"
         className="absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-foreground text-ink shadow-sm ring-1 ring-border hover:bg-inset focus:outline-hidden focus-visible:ring-ink/25"
