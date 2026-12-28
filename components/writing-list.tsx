@@ -5,7 +5,6 @@ import {appearPop, hoverSpring, snappySpring} from "@/lib/motion";
 import {formatListDate} from "@/lib/dates";
 import type {WritingListItem} from "@/lib/writing";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 
 const MotionLink = motion.create(Link);
@@ -13,11 +12,6 @@ const MotionLink = motion.create(Link);
 const textVariants = {
   rest: {opacity: 1},
   hover: {opacity: 0.6},
-};
-
-const coverVariants = {
-  rest: {scale: 0},
-  hover: {scale: 1},
 };
 
 const itemEnter = {scale: 0.5, opacity: 0};
@@ -33,7 +27,7 @@ function WritingListItem({
       href={`/writing/${post.slug}`}
       prefetch={false}
       scroll={false}
-      className="relative flex items-center px-4 py-2"
+      className="flex items-center px-4 py-2"
       initial="rest"
       animate="rest"
       whileHover="hover"
@@ -45,24 +39,6 @@ function WritingListItem({
           {formatListDate(post.publishedAt)}
         </span>
       </motion.div>
-      {post.coverUrl ? (
-        <div className="pointer-events-none absolute top-1/2 right-4 hidden size-16 -translate-y-1/2 overflow-hidden md:block">
-          <motion.div
-            aria-hidden
-            className="size-full origin-center"
-            variants={coverVariants}
-          >
-            <Image
-              src={post.coverUrl}
-              alt=""
-              width={64}
-              height={66}
-              quality={80}
-              className="h-[66px] w-16 max-w-none object-cover"
-            />
-          </motion.div>
-        </div>
-      ) : null}
     </MotionLink>
   );
 }

@@ -24,6 +24,7 @@ function isArticlePath(pathname: string) {
 
 function ScrollToTop() {
   const pathname = usePathname();
+  const previousPathname = usePreviousPathname();
   const reduceMotion = useReducedMotion();
   const isFirstNavigation = useRef(true);
 
@@ -37,7 +38,11 @@ function ScrollToTop() {
     const isWritingDetail =
       firstSegment(pathname) === "writing" && isArticlePath(pathname);
 
-    if (pathname === "/work" || isWritingDetail) {
+    const returningFromWriting =
+      previousPathname?.startsWith("/writing/") &&
+      (pathname === "/writing" || pathname === "/");
+
+    if (pathname === "/work" || isWritingDetail || returningFromWriting) {
       isFirstNavigation.current = false;
       const resetScroll = () => {
         const top =
@@ -71,7 +76,7 @@ function ScrollToTop() {
       left: 0,
       behavior: reduceMotion ? "auto" : "smooth",
     });
-  }, [pathname, reduceMotion]);
+  }, [pathname, previousPathname, reduceMotion]);
 
   return null;
 }

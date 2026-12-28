@@ -8,8 +8,8 @@ import {useCallback, useLayoutEffect, useRef, useState} from "react";
 
 export const tabs = [
   {href: "/", label: "About"},
-  {href: "/writing", label: "Writing"},
   {href: "/work", label: "Work"},
+  {href: "/writing", label: "Writing"},
 ] as const;
 
 export function useTabDirection(index: number) {

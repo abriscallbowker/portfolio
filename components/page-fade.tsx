@@ -2,7 +2,7 @@
 
 import {AppearFade} from "@/components/appear";
 import {useGreetingReveal} from "@/components/greeting-reveal";
-import {useTabDirection} from "@/components/page-tabs";
+import {tabs, useTabDirection} from "@/components/page-tabs";
 import {appearFade, tabSlide} from "@/lib/motion";
 import {LayoutRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {AnimatePresence, motion} from "motion/react";
@@ -33,9 +33,7 @@ const workSlideVariants = {
 };
 
 function tabIndex(segment: string | null) {
-  if (segment === "writing") return 1;
-  if (segment === "work") return 2;
-  return 0;
+  return tabs.findIndex((tab) => tab.href === `/${segment ?? ""}`);
 }
 
 function FrozenRouter({children}: {children: ReactNode}) {
