@@ -20,6 +20,11 @@
 # production
 /build
 
+# Local backups and original media, excluded from the public repository
+/content/archive/
+/content/originals/
+/content/private/
+
 # misc
 .DS_Store
 *.pem

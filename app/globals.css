@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts/fonts.css";
 
 :root {
   --background: #ffffff;
@@ -20,9 +21,9 @@
   --color-subdued: var(--subdued);
   --color-border: var(--border);
   --color-link: var(--link);
-  --font-sans: var(--font-portfolio), var(--font-inter);
-  --font-mono: var(--font-geist-mono);
-  --font-hand: var(--font-gochi);
+  --font-sans: var(--font-portfolio), "Inter", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-hand: "Gochi Hand", cursive;
   --breakpoint-md: 810px;
   --breakpoint-xl: 1200px;
 }
@@ -44,7 +45,7 @@ body {
 }
 
 body {
-  font-family: var(--font-portfolio), var(--font-inter), Inter, sans-serif;
+  font-family: var(--font-portfolio), "Inter", sans-serif;
   font-feature-settings:
     "cv01" 1,
     "cv02" 1,
@@ -64,7 +65,7 @@ body {
 }
 
 .font-hand {
-  font-family: var(--font-gochi), "Gochi Hand", cursive;
+  font-family: "Gochi Hand", cursive;
 }
 
 .text-body-md {
@@ -89,7 +90,7 @@ body {
 }
 
 .text-overline {
-  font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  font-family: "Geist Mono", ui-monospace, monospace;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0.04em;
@@ -118,35 +119,35 @@ body {
   font-weight: 500;
 }
 
-.text-portable-h1 {
+.text-writing-h1 {
   font-size: 32px;
   line-height: 1.3em;
   letter-spacing: -0.03em;
   font-weight: 600;
 }
 
-.text-portable-h2 {
+.text-writing-h2 {
   font-size: 30px;
   line-height: 1.35em;
   letter-spacing: -0.02em;
   font-weight: 600;
 }
 
-.text-portable-h3 {
+.text-writing-h3 {
   font-size: 24px;
   line-height: 1.4em;
   letter-spacing: -0.02em;
   font-weight: 600;
 }
 
-.text-portable-h4 {
+.text-writing-h4 {
   font-size: 20px;
   line-height: 1.4em;
   letter-spacing: -0.015em;
   font-weight: 600;
 }
 
-.text-portable-h5 {
+.text-writing-h5 {
   font-size: 18px;
   line-height: 1.4em;
   letter-spacing: -0.01em;

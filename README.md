@@ -1,39 +1,43 @@
-This is the open-source code of my portfolio.
+# Alex Bowker’s portfolio
 
-You can view my portfolio at [alexbriscallbowker.com](https://alexbriscallbowker.com)
+The source for [alexbowker.com](https://alexbowker.com). The site uses Next.js and stores its content, images, videos and fonts in this repository. No CMS account or environment variables are needed.
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Development
 
-## Getting Started
+Use Node.js 22.21 or later.
 
-Use Node.js 22.21 or later. Install both the portfolio and Studio dependencies:
-
-```bash
+```sh
 npm ci
-npm ci --prefix cms
-```
-
-First, run the development server:
-
-```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open the Portfolio URL printed in your terminal. `npm run dev` starts both the
-portfolio and Sanity Studio on available ports. In Conductor it uses the workspace's
-allocated `CONDUCTOR_PORT` range; elsewhere it searches from ports 3000 and 3333,
-skipping ports already in use.
+Open the URL printed by Next.js. The launcher uses the first free port from 3000, or one of the ten ports starting at `CONDUCTOR_PORT` in a managed workspace. Use `npm run dev -- --port 4000` to choose another starting port.
 
-The standalone commands `npm run dev:app`, `npm run dev:studio`, and
-`npm run dev --prefix cms` also select available ports, starting from 3000 for
-the portfolio and 3333 for Studio.
+Run `npm run build` to generate the production pages and `npm start` to serve them.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Editing content
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Writing** — Each article has its own folder under `content/writing/`. Edit the article’s `index.ts` and keep its images alongside it. For a new post, copy a folder, set a unique slug and an ISO publication date, then import the article in `content/writing/index.ts` and add it to the array. Posts are sorted by publication date.
+- **Formatting** — Use strings for paragraphs and arrays for inline links or emphasis. See `content/writing/ds/index.ts` for examples of headings and videos, and `content/writing/jelly/index.ts` for images and numbered lists. Keep existing heading IDs stable so shared links still work.
+- **Showcase** — Edit `content/showcase/index.ts` in display order. Import each image from the same folder and point `linkedSlug` at the corresponding article.
+- **About** — Edit `components/about-bio.tsx` and `lib/site.ts`. The supporting files live in `public/`.
+
+Content changes go live when the site is rebuilt and deployed.
+
+## Media
+
+Keep original images alongside the article or showcase that uses them. Next.js generates responsive AVIF and WebP versions for article images, thumbnails and carousel cards. Opening a showcase image at full size uses the original.
+
+For article videos, keep the source in `content/originals/videos/<slug>/`. Export a muted H.264 MP4 with fast start enabled for playback. Aim for at least twice the article width (608 CSS pixels) when the source allows. Check fine text and the loop timing against the original.
+
+1. Name the web copy `public/videos/<slug>/<name>.<hash>.mp4`. Use the first 12 lowercase characters of the web copy’s SHA-256 digest. On macOS, run `shasum -a 256 clip.mp4 | cut -c 1-12`.
+2. Set the video block’s `src` to `/videos/<slug>/<name>.<hash>.mp4` and set `width` and `height` to the web copy’s pixel dimensions. The page reserves that space before playback starts.
+3. When replacing a video, update the hash and the article reference together. Browsers can cache each hashed URL for one year.
+
+## Import archive
+
+`content/archive/media.csv` records the paths, original filenames, byte counts and SHA-1 checksums of all 114 images and 32 videos at import. All 146 originals matched their uploads. This inventory is a snapshot. The site reads the article and showcase files directly.
+
+`content/archive/` holds media unused by published pages. Git and Vercel ignore the archive, `content/originals/` and `content/private/`. Fresh clones contain the files needed to run the site.
+
+The migration worktree also contains a private backup of unpublished entries and their media references in `content/private/drafts.json`. Back up all three ignored folders privately before removing the worktree.

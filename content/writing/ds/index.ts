@@ -1,0 +1,126 @@
+import type {Article} from "@/lib/writing";
+import cover from "./cover.webp";
+
+const article: Article = {
+  slug: "ds",
+  title: "Building a design system for humans & agents",
+  category: "work",
+  publishedAt: "2026-10-30",
+  coverImage: {src: cover, alt: "Outline sketch of the Prax icon"},
+  body: [
+    [
+      "When I joined ",
+      {text: "Prax Industries", href: "https://prax.io"},
+      ", there was no design system.",
+    ],
+    "As the team has scaled and features have exploded, there was an obvious challenge in systematising design.",
+    "I had previously built design systems in Figma, but that was for the pre-AI era. ",
+    [
+      "I wanted a system that treated code as the source of truth and that was built ",
+      {text: "for agents", em: true},
+      " as much as it was for humans. ",
+    ],
+    "The final output was a new home for everything design at Prax. ",
+    {
+      type: "video",
+      src: "/videos/ds/overview.48442ec2ce12.mp4",
+      width: 1620,
+      height: 1080,
+      alt: "Overview of the Prax Design System webapp",
+    },
+    {
+      type: "heading",
+      id: "heading-21a470d2460d",
+      level: 4,
+      text: "A home for humans",
+    },
+    "Designing for humans meant universal search, a well-organised sidebar, and visual shortcuts.",
+    {
+      type: "video",
+      src: "/videos/ds/search.85c277451c9e.mp4",
+      width: 1512,
+      height: 982,
+      alt: "Opening the search modal of the Prax Design System webapp",
+    },
+    {
+      type: "heading",
+      id: "heading-2ebe01f1b75f",
+      level: 4,
+      text: "A home for agents",
+    },
+    "Designing for agents meant a universal MCP, that only our team can access. ",
+    {
+      type: "video",
+      src: "/videos/ds/mcp.f63203c5c059.mp4",
+      width: 1512,
+      height: 982,
+      alt: "Showcasing the MCP tab of the Prax Design System webapp",
+    },
+    {
+      type: "heading",
+      id: "heading-943884d8e7fc",
+      level: 4,
+      text: "The building blocks",
+    },
+    "From copying tokens to styles, everything is designed to make for easy referencing with your agent.",
+    {
+      type: "video",
+      src: "/videos/ds/atoms.c706760bf003.mp4",
+      width: 1512,
+      height: 982,
+      alt: "Showcasing some of the atoms of the Prax Design System webapp",
+    },
+    {
+      type: "video",
+      src: "/videos/ds/spacing.8eceed77eb4b.mp4",
+      width: 1512,
+      height: 982,
+      alt: "Showcasing the Spacing tab of the Prax Design System webapp",
+    },
+    {
+      type: "heading",
+      id: "heading-f2a3a67e5fb0",
+      level: 4,
+      text: "The source of truth",
+    },
+    "With the design system being built in code, we never have to worry about design<>engineering hand-off. ",
+    {
+      type: "video",
+      src: "/videos/ds/components.c53b487d4b7d.mp4",
+      width: 1512,
+      height: 982,
+      alt: "Showcasing the Components tab of the Prax Design System webapp",
+    },
+    {
+      type: "heading",
+      id: "heading-59859f76b9c4",
+      level: 4,
+      text: [
+        "The home for ",
+        {text: "everything", em: true},
+        " design",
+      ],
+    },
+    "This system isn’t just for interface design. ",
+    "All brand, marketing, and growth assets are systematised.",
+    "Now that everyone is using coding agents, we don’t need siloed design resources. ",
+    "The marketing team can just ask their agent to make the deck fit the guidelines. ",
+    {
+      type: "video",
+      src: "/videos/ds/slides.35a67ccd5f32.mp4",
+      width: 1512,
+      height: 982,
+      alt: "Showcasing the Slides tab of the Prax Design System webapp",
+    },
+    {
+      type: "heading",
+      id: "heading-bf4190412562",
+      level: 4,
+      text: "Increasing the design team’s impact",
+    },
+    "This design system has increased everyone’s leverage and productivity. ",
+    "My job can now be focused more on exploring and building truly valuable products and experiences for our customers. ",
+  ],
+};
+
+export default article;

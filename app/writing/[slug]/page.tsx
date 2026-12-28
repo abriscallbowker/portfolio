@@ -1,6 +1,6 @@
 import {AppearFade} from "@/components/appear";
 import {NavControl} from "@/components/nav-control";
-import {PortableBody} from "@/components/portable-body";
+import {WritingBody} from "@/components/writing-body";
 import {WritingChart} from "@/components/writing-chart";
 import {WritingList} from "@/components/writing-list";
 import {WritingHeadingNav} from "@/components/writing-heading-nav";
@@ -8,14 +8,7 @@ import {getWritingHeadings} from "@/lib/writing-headings";
 import {formatArticleDate} from "@/lib/dates";
 import {site} from "@/lib/site";
 import {wordCount} from "@/lib/word-count";
-import {client} from "@/sanity/lib/client";
-import {sanityFetch} from "@/sanity/lib/live";
-import {
-  WRITING_BY_SLUG_QUERY,
-  WRITING_MORE_QUERY,
-  WRITING_SLUGS_QUERY,
-} from "@/sanity/lib/queries";
-import type {WritingDetail, WritingListItem} from "@/sanity/lib/types";
+import {getArticle, posts} from "@/content/writing";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 
@@ -23,25 +16,15 @@ type WritingPageProps = {
   params: Promise<{slug: string}>;
 };
 
-export async function generateStaticParams() {
-  const slugs = await client
-    .withConfig({useCdn: false})
-    .fetch(WRITING_SLUGS_QUERY);
-
-  return (slugs ?? []).map((item: {slug: string}) => ({slug: item.slug}));
+export function generateStaticParams() {
+  return posts.map(({slug}) => ({slug}));
 }
 
 export async function generateMetadata({
   params,
 }: WritingPageProps): Promise<Metadata> {
   const {slug} = await params;
-  const {data} = await sanityFetch({
-    query: WRITING_BY_SLUG_QUERY,
-    params: {slug},
-    stega: false,
-  });
-
-  const post = data as WritingDetail | null;
+  const post = getArticle(slug);
   if (!post) return {title: "Writing"};
 
   return {
@@ -54,23 +37,10 @@ export default async function WritingPage({
   params,
 }: WritingPageProps) {
   const {slug} = await params;
-  const [{data: post}, {data: more}] = await Promise.all([
-    sanityFetch({
-      query: WRITING_BY_SLUG_QUERY,
-      params: {slug},
-      stega: false,
-    }),
-    sanityFetch({
-      query: WRITING_MORE_QUERY,
-      params: {slug},
-      stega: false,
-    }),
-  ]);
-
-  const article = post as WritingDetail | null;
-  const morePosts = (more as WritingListItem[] | null) ?? [];
+  const article = getArticle(slug);
   if (!article) notFound();
 
+  const morePosts = posts.filter((post) => post.slug !== slug);
   const words = wordCount(article.body);
 
   return (
@@ -95,7 +65,7 @@ export default async function WritingPage({
               </h1>
             </header>
             {article.slug === "charts" ? <WritingChart /> : null}
-            <PortableBody value={article.body} />
+            <WritingBody body={article.body} />
           </article>
           <section id="writing-more" className="site-column mt-16 flex w-full flex-col gap-4">
             <div className="px-4">

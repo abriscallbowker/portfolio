@@ -25,21 +25,25 @@ export function SwappingLabel({
 }) {
   const primaryRef = useRef<HTMLSpanElement>(null);
   const alternateRef = useRef<HTMLSpanElement>(null);
-  const [width, setWidth] = useState<number>();
-  const animateWidth = useRef(false);
+  const [{width, animateWidth}, setMeasurement] = useState<{
+    width?: number;
+    animateWidth: boolean;
+  }>({animateWidth: false});
   const reduceMotion = useReducedMotion();
   const transition = reduceMotion ? {duration: 0} : hoverSpring;
-  const widthTransition = animateWidth.current ? transition : {duration: 0};
+  const widthTransition = animateWidth ? transition : {duration: 0};
   const edge = align === "right" ? "right-0" : "left-0";
 
   useLayoutEffect(() => {
     const el = active ? alternateRef.current : primaryRef.current;
-    if (el) setWidth(el.offsetWidth);
+    if (!el) return;
+    const measured = el.offsetWidth;
+    setMeasurement((previous) =>
+      previous.width === measured
+        ? previous
+        : {width: measured, animateWidth: previous.width !== undefined},
+    );
   }, [active, primary, alternate]);
-
-  useLayoutEffect(() => {
-    if (width !== undefined) animateWidth.current = true;
-  }, [width]);
 
   return (
     <motion.span

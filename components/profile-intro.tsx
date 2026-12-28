@@ -3,14 +3,14 @@
 import {AppearFade, AppearPop} from "@/components/appear";
 import {Greeting} from "@/components/greeting";
 import {useGreetingReveal} from "@/components/greeting-reveal";
-import {PageTabs, tabs} from "@/components/page-tabs";
+import {PageTabs, tabs, useTabDirection} from "@/components/page-tabs";
 import {CategoryFilter} from "@/components/writing-filter";
 import {hoverSpring, tabSlide} from "@/lib/motion";
 import {site} from "@/lib/site";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import Image from "next/image";
 import {usePathname} from "next/navigation";
-import {useRef, useState} from "react";
+import {useState} from "react";
 
 // In-flow height so the writing list eases down to reveal the filter.
 // Same tabSlide timing as PageFade keeps the two motions in step.
@@ -39,14 +39,7 @@ export function ProfileIntro({showTabs = false}: {showTabs?: boolean}) {
   const isWriting = pathname === "/writing";
 
   const tabIndex = tabs.findIndex((tab) => tab.href === pathname);
-  const previousIndex = useRef(tabIndex);
-  const directionRef = useRef(1);
-  if (tabIndex !== -1 && previousIndex.current !== tabIndex) {
-    directionRef.current =
-      previousIndex.current === -1 || tabIndex > previousIndex.current ? 1 : -1;
-    previousIndex.current = tabIndex;
-  }
-  const direction = directionRef.current;
+  const direction = useTabDirection(tabIndex);
 
   return (
     <section className="mx-auto flex w-full max-w-[640px] flex-col gap-6 px-4">
@@ -63,7 +56,7 @@ export function ProfileIntro({showTabs = false}: {showTabs?: boolean}) {
               width={56}
               height={56}
               className="size-14 rounded-full object-cover"
-              priority
+              preload
             />
           </motion.div>
         </AppearPop>

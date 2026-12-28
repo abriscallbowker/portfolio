@@ -4,11 +4,8 @@ import {useShowcaseReturn} from "@/components/route-history";
 import { appearScale, scaleOut, snappySpring } from "@/lib/motion";
 import {
   PHONE_ASPECT,
-  SCREENSHOT_IMAGE_SIZES,
-  screenshotImageSize,
-  screenshotMediaUrl,
+  type ScreenshotItem,
 } from "@/lib/screenshot-media";
-import type { SanityImageValue, ScreenshotItem } from "@/sanity/lib/types";
 import {
   animate,
   AnimatePresence,
@@ -18,7 +15,7 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import {useRouter} from "next/navigation";
 import {
   memo,
@@ -131,11 +128,23 @@ function bottomClearance(md: boolean) {
 }
 
 function mediaAspect(item: ScreenshotItem) {
-  const dimensions = item.image?.asset?.metadata?.dimensions;
+  const dimensions = item.image;
   if (dimensions?.width && dimensions.height > 0) {
     return dimensions.width / dimensions.height;
   }
   return item.type === "laptop" ? LAPTOP_ASPECT : PHONE_ASPECT;
+}
+
+// The carousel caps card height, so phone screenshots are much narrower
+// than laptop screenshots even on a wide screen.
+function imageSizes(item: ScreenshotItem) {
+  const aspect = mediaAspect(item);
+  const wide = Math.ceil(idealHeight(true) * aspect);
+  const compact = Math.ceil(idealHeight(false) * aspect);
+  const mobile = item.type === "laptop"
+    ? `min(calc(100vw - ${MOBILE_LAPTOP_INSET}px), ${compact}px)`
+    : `${compact}px`;
+  return `${MD_QUERY} ${wide}px, ${mobile}`;
 }
 
 function itemSize(item: ScreenshotItem, opts: LayoutOpts): CardSize {
@@ -397,16 +406,16 @@ const ShowcaseTrack = memo(function ShowcaseTrack({
 
         return (
           <button
-            key={`${item._id}-${copy}`}
+            key={`${item.id}-${copy}`}
             type="button"
-            data-id={item._id}
+            data-id={item.id}
             data-linked={writingLink ? "true" : undefined}
             aria-label={item.title}
             className="showcase-card-slot relative shrink-0 cursor-pointer bg-transparent p-0"
             style={{ height: size.height, width: size.width }}
             onClick={(event) => {
               if (event.detail !== 0) return;
-              onSelect(item._id);
+              onSelect(item.id);
             }}
           >
             <div
@@ -414,7 +423,7 @@ const ShowcaseTrack = memo(function ShowcaseTrack({
                 cardRefs.current[loopIndex] = el;
                 cardRefs.current.length = loopItems.length;
               }}
-              data-id={item._id}
+              data-id={item.id}
               data-aspect={size.aspect}
               className="showcase-card size-full"
             >
@@ -438,9 +447,9 @@ export function ShowcaseCarousel({
   const router = useRouter();
   const {rememberShowcaseCard, takeShowcaseCard} = useShowcaseReturn();
   const md = useIsMd();
-  const requestedActiveId = items.some((item) => item._id === initialActiveId)
+  const requestedActiveId = items.some((item) => item.id === initialActiveId)
     ? initialActiveId
-    : items[0]?._id;
+    : items[0]?.id;
   const [activeId, setActiveId] = useState(requestedActiveId ?? null);
   const [containerWidth, setContainerWidth] = useState(lastContainerWidth);
   const [zoomedItem, setZoomedItem] = useState<ScreenshotItem | null>(null);
@@ -498,7 +507,7 @@ export function ShowcaseCarousel({
     MIN_CARD_HEIGHT,
   );
   const active =
-    items.find((item) => item._id === activeId) ?? items[0] ?? null;
+    items.find((item) => item.id === activeId) ?? items[0] ?? null;
 
   const copies = useMemo(() => {
     if (items.length === 0 || containerWidth <= 0) return 3;
@@ -567,7 +576,7 @@ export function ShowcaseCarousel({
     }
 
     let cursor = origin;
-    let closestId = currentItems[0]?._id ?? null;
+    let closestId = currentItems[0]?.id ?? null;
     let closestParent: HTMLElement | null = null;
     let closestDist = Infinity;
 
@@ -690,12 +699,12 @@ export function ShowcaseCarousel({
       initializedRef.current = true;
       const storedId = takeShowcaseCard();
       const startId =
-        storedId && items.some((item) => item._id === storedId)
+        storedId && items.some((item) => item.id === storedId)
           ? storedId
           : requestedActiveId;
       const initialIndex = Math.max(
         0,
-        items.findIndex((item) => item._id === startId),
+        items.findIndex((item) => item.id === startId),
       );
       x.set(
         -setWidth +
@@ -703,7 +712,7 @@ export function ShowcaseCarousel({
           starts[initialIndex] -
           widths[initialIndex] / 2,
       );
-      setActiveId(items[initialIndex]._id);
+      setActiveId(items[initialIndex].id);
       // Paint the first frame with transforms already applied instead of
       // waiting for the next animation frame.
       applyTransforms();
@@ -714,7 +723,7 @@ export function ShowcaseCarousel({
 
     const index = Math.max(
       0,
-      items.findIndex((item) => item._id === activeIdRef.current),
+      items.findIndex((item) => item.id === activeIdRef.current),
     );
     const current = x.get();
     let best = current;
@@ -905,7 +914,7 @@ export function ShowcaseCarousel({
     (id: string) => {
       if (id === activeIdRef.current) {
         const item =
-          itemsRef.current.find((entry) => entry._id === id) ?? null;
+          itemsRef.current.find((entry) => entry.id === id) ?? null;
         const writingLink = item ? screenshotWritingLink(item) : null;
         if (writingLink) {
           rememberShowcaseCard(id);
@@ -913,13 +922,13 @@ export function ShowcaseCarousel({
           return;
         }
         if (!ZOOM_ENABLED) return;
-        if (item?.image?.asset || item?.video?.asset?.url) {
+        if (item?.image || item?.video) {
           setZoomedItem(item);
         }
         return;
       }
 
-      const index = itemsRef.current.findIndex((item) => item._id === id);
+      const index = itemsRef.current.findIndex((item) => item.id === id);
       if (index >= 0) snapTo(index);
     },
     [rememberShowcaseCard, router, snapTo],
@@ -941,27 +950,27 @@ export function ShowcaseCarousel({
         ?.closest("[data-id]")
         ?.getAttribute("data-id");
       if (id) {
-        target = itemsRef.current.find((item) => item._id === id) ?? null;
+        target = itemsRef.current.find((item) => item.id === id) ?? null;
       }
     }
     if (!target) {
       target =
-        itemsRef.current.find((item) => item._id === activeIdRef.current) ??
+        itemsRef.current.find((item) => item.id === activeIdRef.current) ??
         null;
     }
     if (!target) return;
     const found = target;
-    if (!found.image?.asset && !found.video?.asset?.url) return;
-    const index = itemsRef.current.findIndex((item) => item._id === found._id);
-    if (index >= 0 && found._id !== activeIdRef.current) snapTo(index);
+    if (!found.image && !found.video) return;
+    const index = itemsRef.current.findIndex((item) => item.id === found.id);
+    if (index >= 0 && found.id !== activeIdRef.current) snapTo(index);
     setZoomedItem(found);
   }, [snapTo]);
 
   const onZoomActiveChange = useCallback(
     (item: ScreenshotItem) => {
-      setZoomedItem((current) => (current?._id === item._id ? current : item));
-      const index = itemsRef.current.findIndex((entry) => entry._id === item._id);
-      if (index >= 0 && item._id !== activeIdRef.current) snapTo(index);
+      setZoomedItem((current) => (current?.id === item.id ? current : item));
+      const index = itemsRef.current.findIndex((entry) => entry.id === item.id);
+      if (index >= 0 && item.id !== activeIdRef.current) snapTo(index);
     },
     [snapTo],
   );
@@ -1173,7 +1182,7 @@ export function ShowcaseCarousel({
         <AnimatePresence mode="wait">
           {active ? (
             <motion.div
-              key={active._id}
+              key={active.id}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
@@ -1191,7 +1200,7 @@ export function ShowcaseCarousel({
               {zoomedItem ? (
                 <ShowcaseZoomOverlay
                   items={items}
-                  startId={zoomedItem._id}
+                  startId={zoomedItem.id}
                   onActiveChange={onZoomActiveChange}
                   onClose={closeZoom}
                   reduceMotion={Boolean(reduceMotion)}
@@ -1261,7 +1270,7 @@ function ShowcaseZoomOverlay({
   const [centeredLoopIndex, setCenteredLoopIndex] = useState(() => {
     const index = Math.max(
       0,
-      items.findIndex((item) => item._id === startId),
+      items.findIndex((item) => item.id === startId),
     );
     return items.length > 1 ? items.length + index : index;
   });
@@ -1294,7 +1303,7 @@ function ShowcaseZoomOverlay({
       ).flat(),
     [copies, items],
   );
-  const active = items.find((item) => item._id === activeId) ?? items[0] ?? null;
+  const active = items.find((item) => item.id === activeId) ?? items[0] ?? null;
 
   useLayoutEffect(() => {
     itemsRef.current = items;
@@ -1359,7 +1368,7 @@ function ShowcaseZoomOverlay({
     }
 
     let cursor = x.get();
-    let closestId: string | null = itemsRef.current[0]?._id ?? null;
+    let closestId: string | null = itemsRef.current[0]?.id ?? null;
     let closestLoop = 0;
     let closestDist = Infinity;
     const total = cardRefs.current.length;
@@ -1416,7 +1425,7 @@ function ShowcaseZoomOverlay({
     if (!snappingRef.current && closestId && closestId !== activeIdRef.current) {
       activeIdRef.current = closestId;
       setActiveId(closestId);
-      const item = itemsRef.current.find((entry) => entry._id === closestId);
+      const item = itemsRef.current.find((entry) => entry.id === closestId);
       if (item) onActiveChangeRef.current(item);
     }
   }, [x]);
@@ -1506,9 +1515,9 @@ function ShowcaseZoomOverlay({
       );
 
       const item = itemsRef.current[wrappedIndex];
-      if (item && item._id !== activeIdRef.current) {
-        activeIdRef.current = item._id;
-        setActiveId(item._id);
+      if (item && item.id !== activeIdRef.current) {
+        activeIdRef.current = item.id;
+        setActiveId(item.id);
         onActiveChangeRef.current(item);
       }
 
@@ -1535,7 +1544,7 @@ function ShowcaseZoomOverlay({
       : Math.max(
           0,
           itemsRef.current.findIndex(
-            (item) => item._id === activeIdRef.current,
+            (item) => item.id === activeIdRef.current,
           ),
         );
     const restX = gestureActiveRef.current
@@ -1591,7 +1600,7 @@ function ShowcaseZoomOverlay({
 
     const index = Math.max(
       0,
-      itemsRef.current.findIndex((item) => item._id === activeIdRef.current),
+      itemsRef.current.findIndex((item) => item.id === activeIdRef.current),
     );
     gestureActiveRef.current = true;
     gestureIndexRef.current = index;
@@ -1668,7 +1677,7 @@ function ShowcaseZoomOverlay({
     const id = initializedRef.current ? activeIdRef.current : startId;
     const index = Math.max(
       0,
-      items.findIndex((item) => item._id === id),
+      items.findIndex((item) => item.id === id),
     );
 
     if (!initializedRef.current) {
@@ -1727,7 +1736,7 @@ function ShowcaseZoomOverlay({
       interruptSnap();
       const index = Math.max(
         0,
-        itemsRef.current.findIndex((item) => item._id === activeIdRef.current),
+        itemsRef.current.findIndex((item) => item.id === activeIdRef.current),
       );
       snapToIndex(index + (event.key === "ArrowRight" ? 1 : -1));
     };
@@ -1744,7 +1753,7 @@ function ShowcaseZoomOverlay({
       wheelBurstRef.current = true;
       const index = Math.max(
         0,
-        itemsRef.current.findIndex((item) => item._id === activeIdRef.current),
+        itemsRef.current.findIndex((item) => item.id === activeIdRef.current),
       );
       snapToIndex(index + (delta > 0 ? 1 : -1));
     };
@@ -1895,7 +1904,7 @@ function ShowcaseZoomOverlay({
       ?.closest("[data-id]")
       ?.getAttribute("data-id");
     if (id && id !== activeIdRef.current) {
-      const index = itemsRef.current.findIndex((item) => item._id === id);
+      const index = itemsRef.current.findIndex((item) => item.id === id);
       if (index >= 0) {
         snapToIndex(index);
         return;
@@ -1952,7 +1961,7 @@ function ShowcaseZoomOverlay({
                 bounds.maxHeight,
               );
               const indexInSet = items.findIndex(
-                (entry) => entry._id === item._id,
+                (entry) => entry.id === item.id,
               );
               // Mount media by wrapped set-index distance so every copy of
               // the centered item and its neighbors stays mounted; when the
@@ -1970,12 +1979,12 @@ function ShowcaseZoomOverlay({
 
               return (
                 <div
-                  key={`${item._id}-${copy}`}
+                  key={`${item.id}-${copy}`}
                   ref={(el) => {
                     cardRefs.current[loopIndex] = el;
                     cardRefs.current.length = loopItems.length;
                   }}
-                  data-id={item._id}
+                  data-id={item.id}
                   data-index={indexInSet}
                   className="relative w-full shrink-0 overflow-visible"
                   style={{ width: size.width }}
@@ -2074,10 +2083,10 @@ function ShowcaseZoomMedia({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
-  const videoUrl = item.video?.asset?.url ?? null;
-  const image = item.image?.asset ? item.image : null;
+  const videoUrl = item.video ?? null;
+  const image = item.image;
   const alt = item.alt || item.title;
-  const src = screenshotMediaUrl(image);
+  const src = image?.src;
   const mediaStyle = size
     ? {
         width: size.width,
@@ -2122,12 +2131,14 @@ function ShowcaseZoomMedia({
     );
   }
 
-  if (!image?.asset || !src) return null;
+  if (!image || !src) return null;
 
-  const { width, height } = screenshotImageSize(image);
+  const { width, height } = image;
 
   return (
-    <img
+    <Image
+      unoptimized
+      loading="eager"
       ref={imgRef}
       src={src}
       alt={alt}
@@ -2144,26 +2155,6 @@ function ShowcaseZoomMedia({
 // Depth layers reuse the exact resource the front face renders (the
 // optimized next/image candidates, or the raw poster URL for videos) so
 // they come straight from cache instead of triggering a second download.
-function depthImageProps(item: ScreenshotItem) {
-  const image = item.image?.asset ? item.image : null;
-  const src = screenshotMediaUrl(image);
-  if (!image || !src) return null;
-
-  if (item.video?.asset?.url) {
-    return { src };
-  }
-
-  const { width, height } = screenshotImageSize(image);
-  const { props } = getImageProps({
-    src,
-    alt: "",
-    width,
-    height,
-    sizes: SCREENSHOT_IMAGE_SIZES,
-  });
-  return { src: props.src, srcSet: props.srcSet, sizes: props.sizes };
-}
-
 function ShowcaseDevice({
   item,
   reduceMotion,
@@ -2171,7 +2162,7 @@ function ShowcaseDevice({
   item: ScreenshotItem;
   reduceMotion: boolean;
 }) {
-  const depth = depthImageProps(item);
+  const depth = item.image;
 
   return (
     <>
@@ -2188,10 +2179,14 @@ function ShowcaseDevice({
                   : PHONE_DEPTH_LAYERS,
             },
             (_, index) => (
-              <img
+              <Image
                 key={index}
-                {...depth}
+                src={depth}
+                unoptimized={Boolean(item.video)}
+                sizes={imageSizes(item)}
+                quality={80}
                 alt=""
+                loading="lazy"
                 draggable={false}
                 decoding="async"
                 style={{
@@ -2212,21 +2207,18 @@ function ShowcaseDevice({
 const loadedImageSrcs = new Set<string>();
 
 function ShowcaseMedia({ item }: { item: ScreenshotItem }) {
-  const videoUrl = item.video?.asset?.url ?? null;
-  const image = item.image?.asset ? item.image : null;
+  const videoUrl = item.video ?? null;
+  const image = item.image;
   const alt = item.alt || item.title;
 
   if (videoUrl) {
-    return <CarouselVideo src={videoUrl} alt={alt} poster={image} />;
+    return <CarouselVideo src={videoUrl} alt={alt} poster={image?.src} />;
   }
 
-  if (!image?.asset) return null;
+  if (!image) return null;
 
-  const src = screenshotMediaUrl(image);
-  if (!src) return null;
-
-  const { width, height } = screenshotImageSize(image);
-  const blur = Boolean(image.asset.metadata?.lqip) && !loadedImageSrcs.has(src);
+  const { src, width, height } = image;
+  const blur = Boolean(image.blurDataURL) && !loadedImageSrcs.has(src);
 
   return (
     <Image
@@ -2237,8 +2229,9 @@ function ShowcaseMedia({ item }: { item: ScreenshotItem }) {
       draggable={false}
       decoding="sync"
       placeholder={blur ? "blur" : "empty"}
-      blurDataURL={blur ? image.asset.metadata?.lqip : undefined}
-      sizes={SCREENSHOT_IMAGE_SIZES}
+      blurDataURL={blur ? image.blurDataURL : undefined}
+      sizes={imageSizes(item)}
+      quality={80}
       onLoad={() => loadedImageSrcs.add(src)}
       className="pointer-events-none size-full object-cover"
     />
@@ -2252,10 +2245,9 @@ function CarouselVideo({
 }: {
   src: string;
   alt: string;
-  poster: SanityImageValue | null;
+  poster?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const posterUrl = screenshotMediaUrl(poster) ?? undefined;
 
   useEffect(() => {
     const el = ref.current;
@@ -2286,7 +2278,7 @@ function CarouselVideo({
     <video
       ref={ref}
       src={src}
-      poster={posterUrl}
+      poster={poster}
       autoPlay
       muted
       loop

@@ -23,21 +23,21 @@ export const experience: ExperienceItem[] = [
     role: "Founder",
     company: "Visual Binary",
     tooltip: "my own product studio",
-    logo: "https://framerusercontent.com/images/VJVHJAn4h1R6CjRW6a5opRCWSC0.jpg",
+    logo: "/about/visual-binary.jpg",
   },
   {
     duration: "2021 — 2024",
     role: "Product Designer",
     company: "Caura",
     href: "https://caura.com",
-    logo: "https://framerusercontent.com/images/gephjMx5QJWY7xkK7eoAYFqGe0.jpg",
+    logo: "/about/caura.jpg",
   },
   {
     duration: "2019 — 2020",
     role: "Product Manager",
     company: "JPMorgan",
     href: "https://jpmorgan.com",
-    logo: "https://framerusercontent.com/images/2Vbio6TdswrHOQTht4K9Kxbcx8I.jpg",
+    logo: "/about/jpmorgan.jpg",
   },
 ];
 
@@ -73,11 +73,9 @@ export const music = {
   artist: "Noise Complaint",
   date: "Feb 12, 2025",
   href: "https://soundcloud.com/noisecomplaintdj/easy2luvu",
-  cover:
-    "https://framerusercontent.com/images/wJKpgXMwrFjIKU9164o086U9lI.webp",
+  cover: "/about/easy-2-luv-u.jpg",
   note: "In my spare time, I enjoy producing music.",
-  arrow:
-    "https://framerusercontent.com/images/Z0oJ97B597URbZB5uXMnL0SJoE.svg",
+  arrow: "/about/arrow.svg",
 };
 
 export const socials = [

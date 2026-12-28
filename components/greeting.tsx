@@ -2,7 +2,7 @@
 
 import {useGreetingReveal} from "@/components/greeting-reveal";
 import {useReducedMotion} from "motion/react";
-import {useEffect, useState} from "react";
+import {useEffect, useState, useSyncExternalStore} from "react";
 
 const NAME = "I'm Alex Bowker.";
 
@@ -26,17 +26,16 @@ function greetingRevealMs(length: number) {
   return ((length - 1) * greetingReveal.stagger + greetingReveal.duration) * 1000;
 }
 
+// Render an empty greeting on the server until the visitor’s local time is available.
+const subscribe = () => () => {};
+const localGreeting = () => greetingForHour(new Date().getHours());
+const serverGreeting = () => "";
+
 export function Greeting() {
   const {played, complete} = useGreetingReveal();
   const [skipIntro] = useState(played);
   const reduceMotion = useReducedMotion();
-  const [greeting, setGreeting] = useState(() =>
-    skipIntro ? greetingForHour(new Date().getHours()) : "",
-  );
-
-  useEffect(() => {
-    setGreeting(greetingForHour(new Date().getHours()));
-  }, []);
+  const greeting = useSyncExternalStore(subscribe, localGreeting, serverGreeting);
 
   useEffect(() => {
     if (skipIntro) return;

@@ -2,11 +2,12 @@
 
 import {AppearFade} from "@/components/appear";
 import {useGreetingReveal} from "@/components/greeting-reveal";
+import {useTabDirection} from "@/components/page-tabs";
 import {appearFade, tabSlide} from "@/lib/motion";
 import {LayoutRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {AnimatePresence, motion} from "motion/react";
 import {usePathname, useSelectedLayoutSegment} from "next/navigation";
-import {useContext, useRef, useState, type ReactNode} from "react";
+import {useContext, useState, type ReactNode} from "react";
 
 const tabSlideVariants = {
   enter: (direction: number) => ({opacity: 0, x: 32 * direction}),
@@ -39,7 +40,7 @@ function tabIndex(segment: string | null) {
 
 function FrozenRouter({children}: {children: ReactNode}) {
   const context = useContext(LayoutRouterContext);
-  const frozen = useRef(context).current;
+  const [frozen] = useState(context);
 
   if (!frozen) return children;
 
@@ -85,16 +86,7 @@ export function PageFade({children}: {children: ReactNode}) {
   const {played, ready} = useGreetingReveal();
   const [skipIntro] = useState(played);
   const segment = useSelectedLayoutSegment();
-  const index = tabIndex(segment);
-  const previousIndex = useRef(index);
-  const directionRef = useRef(1);
-
-  if (previousIndex.current !== index) {
-    directionRef.current = index > previousIndex.current ? 1 : -1;
-    previousIndex.current = index;
-  }
-
-  const direction = directionRef.current;
+  const direction = useTabDirection(tabIndex(segment));
 
   return (
     <motion.div
