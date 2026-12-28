@@ -7,15 +7,33 @@ import caura from "./caura.png";
 import cauraMaps from "./caura-maps.webp";
 import cauraRevolut from "./caura-revolut.webp";
 
-export const showcase: ScreenshotItem[] = [
+import type {Article} from "@/lib/writing";
+import designSystem from "@/content/writing/ds";
+import cradleArticle from "@/content/writing/cradle";
+import archiveArticle from "@/content/writing/archive";
+import jellyArticle from "@/content/writing/jelly";
+import cauraArticle from "@/content/writing/caura";
+import maps from "@/content/writing/caura/maps.webp";
+import insurance from "@/content/writing/caura/insurance.webp";
+
+function gallery(article: Article) {
+  return article.body.filter(
+    (block): block is ScreenshotItem["gallery"][number] =>
+      typeof block === "object" && "type" in block &&
+      (block.type === "image" || block.type === "video"),
+  );
+}
+
+const cauraMedia = gallery(cauraArticle);
+
+export const work: ScreenshotItem[] = [
   {
     id: "ea78ffcc-4163-4faa-a038-de75a819d06d",
     title: "Design @ Prax Industries",
     type: "laptop",
     date: {year: 2026, month: 10},
     description: "A design system for humans & agents.",
-    linkedSlug: "ds",
-    linkedSlugText: "Read more",
+    gallery: gallery(designSystem),
     image: prax,
     alt: "Screenshot of the Overview tab of the Prax Design System webapp",
   },
@@ -25,8 +43,7 @@ export const showcase: ScreenshotItem[] = [
     type: "laptop",
     date: {year: 2026, month: 8},
     description: "Media optimisation, for Mac & agents.",
-    linkedSlug: "cradle",
-    linkedSlugText: "Read more",
+    gallery: gallery(cradleArticle),
     image: cradle,
     alt: "Screenshot of the Cradle macOS app",
   },
@@ -36,8 +53,7 @@ export const showcase: ScreenshotItem[] = [
     type: "mobile",
     date: {year: 2026, month: 2},
     description: "A private archive for friends & family.",
-    linkedSlug: "archive",
-    linkedSlugText: "Read more",
+    gallery: gallery(archiveArticle),
     image: archive,
     alt: "Screenshot of the Archive home screen.",
   },
@@ -46,9 +62,8 @@ export const showcase: ScreenshotItem[] = [
     title: "Jelly Tutor",
     type: "mobile",
     date: {year: 2024, month: 9},
-    description: "AI-powered tutor app for kids. ",
-    linkedSlug: "jelly",
-    linkedSlugText: "Read more",
+    description: "AI-powered tutor app for kids.",
+    gallery: gallery(jellyArticle),
     image: jelly,
     alt: "Screenshot of a maths question on the Jelly Tutor iOS app",
   },
@@ -58,8 +73,7 @@ export const showcase: ScreenshotItem[] = [
     type: "mobile",
     date: {year: 2023, month: 3},
     description: "Helping drivers manage their vehicles.",
-    linkedSlug: "caura",
-    linkedSlugText: "Read more",
+    gallery: cauraMedia.filter(({src}) => src !== maps && src !== insurance),
     image: caura,
     alt: "Screenshot of the Caura home screen",
   },
@@ -69,8 +83,7 @@ export const showcase: ScreenshotItem[] = [
     type: "mobile",
     date: {year: 2023, month: 2},
     description: "Pay for charges directly in Google Maps.",
-    linkedSlug: "caura",
-    linkedSlugText: "Read more",
+    gallery: cauraMedia.filter(({src}) => src === maps),
     image: cauraMaps,
     alt: "Screenshot of Caura integration in Google Maps",
   },
@@ -80,8 +93,7 @@ export const showcase: ScreenshotItem[] = [
     type: "mobile",
     date: {year: 2022, month: 2},
     description: "Revolut car insurance concept.",
-    linkedSlug: "caura",
-    linkedSlugText: "Read more",
+    gallery: cauraMedia.filter(({src}) => src === insurance),
     image: cauraRevolut,
     alt: "Screenshot of Revolut car insurance concept, powered by Caura",
   },

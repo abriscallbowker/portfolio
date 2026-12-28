@@ -143,8 +143,8 @@ export function SiteFooter() {
   const pathname = usePathname();
   const isAbout = pathname === "/";
   const isWriting = pathname === "/writing";
-  const isShowcase = pathname === "/showcase";
-  const hideFooter = isAbout || isWriting || isShowcase;
+  const isWork = pathname === "/work";
+  const hideFooter = isAbout || isWriting || isWork;
   if (hideFooter) return null;
   return <ArticleFooter key={pathname} />;
 }
