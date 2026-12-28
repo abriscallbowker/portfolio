@@ -9,6 +9,7 @@ import {useCallback, useLayoutEffect, useRef, useState} from "react";
 export const tabs = [
   {href: "/", label: "Work"},
   {href: "/writing", label: "Writing"},
+  {href: "/contact", label: "Contact"},
 ] as const;
 
 export function isTabPath(pathname: string) {

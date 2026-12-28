@@ -80,10 +80,10 @@ export const music = {
 
 export const socials = [
   {
-    title: "X",
-    handle: "@alexbbowker",
-    href: "https://x.com/alexbbowker",
-    icon: "x" as const,
+    title: "Email",
+    handle: "alex@visualbinary.com",
+    href: "mailto:alex@visualbinary.com",
+    icon: "email" as const,
   },
   {
     title: "LinkedIn",
@@ -92,21 +92,9 @@ export const socials = [
     icon: "linkedin" as const,
   },
   {
-    title: "GitHub",
-    handle: "@abriscallbowker",
-    href: "https://github.com/abriscallbowker/",
-    icon: "github" as const,
-  },
-  {
-    title: "SoundCloud",
-    handle: "@noisecomplaintdj",
-    href: "https://soundcloud.com/noisecomplaintdj",
-    icon: "soundcloud" as const,
-  },
-  {
-    title: "Email",
-    handle: "alex@visualbinary.com",
-    href: "mailto:alex@visualbinary.com",
-    icon: "email" as const,
+    title: "X",
+    handle: "@alexbbowker",
+    href: "https://x.com/alexbbowker",
+    icon: "x" as const,
   },
 ];

@@ -305,6 +305,11 @@ body {
   bottom: 0;
 }
 
+/* Keep the drawing toolbar clear at the bottom of Contact. */
+body:has([data-contact]) .progressive-blur-wrap--bottom {
+  display: none;
+}
+
 .progressive-blur {
   position: relative;
   width: 100%;

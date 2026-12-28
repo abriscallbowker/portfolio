@@ -54,7 +54,7 @@ export function SiteEnter({children}: {children: ReactNode}) {
   const [skipIntro] = useState(played);
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex min-h-full flex-col has-[[data-contact]]:min-h-dvh">
       <AppearFade
         delay={0}
         instant={!skipIntro}
@@ -74,7 +74,7 @@ export function PageFade({children}: {children: ReactNode}) {
 
   return (
     <motion.div
-      className="w-full"
+      className="w-full has-[[data-contact]]:flex has-[[data-contact]]:flex-1 has-[[data-contact]]:flex-col"
       initial={skipIntro ? false : {opacity: 0}}
       animate={{opacity: ready ? 1 : 0}}
       transition={appearFade}
@@ -86,7 +86,7 @@ export function PageFade({children}: {children: ReactNode}) {
         <AnimatePresence custom={direction} mode="wait" initial={false}>
           <motion.div
             key={segment ?? "work"}
-            className="relative col-start-1 row-start-1 w-full"
+            className="relative col-start-1 row-start-1 w-full has-[[data-contact]]:flex has-[[data-contact]]:flex-col"
             custom={direction}
             variants={segment === null ? workSlideVariants : tabSlideVariants}
             initial="enter"
