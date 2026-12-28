@@ -39,10 +39,9 @@ function ScrollToTop() {
       firstSegment(pathname) === "writing" && isArticlePath(pathname);
 
     const returningFromWriting =
-      previousPathname?.startsWith("/writing/") &&
-      (pathname === "/writing" || pathname === "/");
+      previousPathname?.startsWith("/writing/") && pathname === "/writing";
 
-    if (pathname === "/work" || isWritingDetail || returningFromWriting) {
+    if (pathname === "/" || isWritingDetail || returningFromWriting) {
       isFirstNavigation.current = false;
       const resetScroll = () => {
         const top =

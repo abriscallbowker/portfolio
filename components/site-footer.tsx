@@ -1,11 +1,12 @@
 "use client";
 
+import { isTabPath } from "@/components/page-tabs";
 import { SwappingLabel } from "@/components/swapping-label";
 import { linkTween } from "@/lib/motion";
 import { site } from "@/lib/site";
 import { motion } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 function scrolledToBottom(slack = 2) {
   const root = document.scrollingElement ?? document.documentElement;
@@ -26,11 +27,13 @@ function FooterSwap({
   primary,
   alternate,
   align,
+  icon,
   suppressHydrationWarning = false,
 }: {
   primary: string;
   alternate: string;
   align: "left" | "right";
+  icon: ReactNode;
   suppressHydrationWarning?: boolean;
 }) {
   const [active, setActive] = useState(false);
@@ -62,7 +65,8 @@ function FooterSwap({
       ref={rootRef}
       type="button"
       aria-label={`${primary}. ${alternate}`}
-      className="inline-flex cursor-pointer touch-manipulation items-center opacity-50"
+      suppressHydrationWarning={suppressHydrationWarning}
+      className="flex cursor-pointer items-center gap-1 text-subdued"
       onPointerEnter={(event) => {
         if (event.pointerType === "touch") return;
         closeOnLeave.current = true;
@@ -84,6 +88,7 @@ function FooterSwap({
         setActive((value) => !value);
       }}
     >
+      {icon}
       <SwappingLabel
         primary={primary}
         alternate={alternate}
@@ -98,7 +103,18 @@ function FooterSwap({
   );
 }
 
-export function HomeFooter() {
+export function HomeLocation({icon}: {icon: ReactNode}) {
+  return (
+    <FooterSwap
+      icon={icon}
+      primary="51.51° N, -0.08° W"
+      alternate="Currently working in London"
+      align="left"
+    />
+  );
+}
+
+export function DesignTimer({icon}: {icon: ReactNode}) {
   const [seconds, setSeconds] = useState(secondsSinceJan2015);
 
   useEffect(() => {
@@ -121,31 +137,19 @@ export function HomeFooter() {
   }, []);
 
   return (
-    <footer className="about-footer relative z-40 flex justify-center pb-10 md:pt-12">
-      <div className="site-column hidden w-full items-center justify-between px-4 md:flex">
-        <FooterSwap
-          primary="51.51° N, -0.08° W"
-          alternate="Currently working in London"
-          align="left"
-        />
-        <FooterSwap
-          primary={seconds.toLocaleString("en-US")}
-          alternate="I fell in love with design in 2015"
-          align="right"
-          suppressHydrationWarning
-        />
-      </div>
-    </footer>
+    <FooterSwap
+      icon={icon}
+      primary={seconds.toLocaleString("en-US")}
+      alternate="I fell in love with design in 2015"
+      align="right"
+      suppressHydrationWarning
+    />
   );
 }
 
 export function SiteFooter() {
   const pathname = usePathname();
-  const isAbout = pathname === "/";
-  const isWriting = pathname === "/writing";
-  const isWork = pathname === "/work";
-  const hideFooter = isAbout || isWriting || isWork;
-  if (hideFooter) return null;
+  if (isTabPath(pathname)) return null;
   return <ArticleFooter key={pathname} />;
 }
 

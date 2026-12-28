@@ -305,10 +305,8 @@ body {
   bottom: 0;
 }
 
-/* About HomeFooter is z-40 inside a z-25 page context; drop the bottom
-   glass below that so the coords/timer stay sharp. Other routes keep
-   z-30 so scrolling work still tucks under the overlay. */
-body:has(.about-footer) .progressive-blur-wrap--bottom {
+/* Keep the Canvas tools above the bottom glass. */
+body:has(.about-canvas) .progressive-blur-wrap--bottom {
   z-index: 10;
 }
 
@@ -577,6 +575,12 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   display: none !important;
 }
 
+/* Follow the active loop copy even if opening the gallery interrupted a snap. */
+[data-gallery-open] [aria-current="true"] .work-card,
+[data-gallery-open] [data-work-caption] {
+  visibility: hidden;
+}
+
 /* Let the cover and caption move across the panel edge before clipping
    the scrollable gallery to the rounded corners. */
 .work-gallery [data-entering] {
@@ -605,6 +609,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
 
 html:has(.work-gallery[open]) {
   overflow: hidden;
+  padding-inline-end: var(--work-scrollbar-width, 0px);
 }
 
 @supports (-webkit-hyphens: none) {

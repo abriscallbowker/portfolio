@@ -1,13 +1,10 @@
-import {AboutBio} from "@/components/about-bio";
-import {HomeFooter} from "@/components/site-footer";
+import {WorkCarousel} from "@/components/work-carousel";
+import {work} from "@/content/work";
 
-export default function AboutPage() {
+export default function WorkPage() {
   return (
-    <>
-      <div className="site-column flex w-full flex-col gap-10">
-        <AboutBio />
-      </div>
-      <HomeFooter />
-    </>
+    <div className="w-full">
+      <WorkCarousel items={work} />
+    </div>
   );
 }

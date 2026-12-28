@@ -18,9 +18,10 @@ const nextConfig: NextConfig = {
     return [
       {source: "/about", destination: "/", permanent: true},
       {source: "/archive", destination: "/writing", permanent: true},
-      {source: "/showcase", destination: "/work", permanent: true},
-      {source: "/gallery", destination: "/work", permanent: true},
-      {source: "/products", destination: "/work", permanent: true},
+      {source: "/work", destination: "/", permanent: true},
+      {source: "/showcase", destination: "/", permanent: true},
+      {source: "/gallery", destination: "/", permanent: true},
+      {source: "/products", destination: "/", permanent: true},
     ];
   },
 };

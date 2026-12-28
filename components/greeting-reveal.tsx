@@ -1,5 +1,6 @@
 "use client";
 
+import {isTabPath} from "@/components/page-tabs";
 import {
   createContext,
   useCallback,
@@ -24,10 +25,6 @@ const GreetingRevealContext = createContext<GreetingRevealContextValue>({
   complete: () => {},
 });
 
-function isSitePath(pathname: string) {
-  return pathname === "/" || pathname === "/writing" || pathname === "/work";
-}
-
 export function GreetingRevealProvider({children}: {children: ReactNode}) {
   const pathname = usePathname();
   const wasOnSite = useRef(false);
@@ -35,7 +32,7 @@ export function GreetingRevealProvider({children}: {children: ReactNode}) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const onSite = isSitePath(pathname);
+    const onSite = isTabPath(pathname);
     if (wasOnSite.current && !onSite) {
       setPlayed(true);
       setReady(true);
