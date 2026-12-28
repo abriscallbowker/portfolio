@@ -7,7 +7,8 @@ import {PageTabs, tabs, useTabDirection} from "@/components/page-tabs";
 import {CategoryFilter} from "@/components/writing-filter";
 import {hoverSpring, tabSlide} from "@/lib/motion";
 import {site} from "@/lib/site";
-import {AnimatePresence, motion, useReducedMotion} from "motion/react";
+import {usePrefersReducedMotion} from "@/lib/use-media-query";
+import {AnimatePresence, motion} from "motion/react";
 import Image from "next/image";
 import {usePathname} from "next/navigation";
 import {useState} from "react";
@@ -33,8 +34,8 @@ const filterSlideVariants = {
 export function ProfileIntro({showTabs = false}: {showTabs?: boolean}) {
   const {played, ready} = useGreetingReveal();
   const [skipIntro] = useState(played);
-  const reduceMotion = useReducedMotion();
-  const instant = skipIntro || Boolean(reduceMotion);
+  const reduceMotion = usePrefersReducedMotion();
+  const instant = skipIntro || reduceMotion;
   const pathname = usePathname();
   const isWriting = pathname === "/writing";
 

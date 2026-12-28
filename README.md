@@ -20,7 +20,7 @@ Run `npm run build` to generate the production pages and `npm start` to serve th
 - **Writing** — Each article has its own folder under `content/writing/`. Edit the article’s `index.ts` and keep its images alongside it. For a new post, copy a folder, set a unique slug and an ISO publication date, then import the article in `content/writing/index.ts` and add it to the array. Posts are sorted by publication date.
 - **Formatting** — Use strings for paragraphs and arrays for inline links or emphasis. See `content/writing/ds/index.ts` for examples of headings and videos, and `content/writing/jelly/index.ts` for images and numbered lists. Keep existing heading IDs stable so shared links still work.
 - **Work** — Edit `content/work/index.ts` in display order. Import each image from the same folder and set `gallery` to the corresponding article media.
-- **About** — Edit `components/about-bio.tsx` and `lib/site.ts`. The supporting files live in `public/`.
+- **Canvas** — Edit the items and their positions in `components/canvas-bio.tsx` and the social links in `lib/site.ts`. The supporting files live in `public/`.
 
 Content changes go live when the site is rebuilt and deployed.
 

@@ -7,10 +7,14 @@ import {usePathname} from "next/navigation";
 import {useCallback, useLayoutEffect, useRef, useState} from "react";
 
 export const tabs = [
-  {href: "/", label: "About"},
-  {href: "/work", label: "Work"},
+  {href: "/", label: "Work"},
   {href: "/writing", label: "Writing"},
+  {href: "/canvas", label: "Canvas"},
 ] as const;
+
+export function isTabPath(pathname: string) {
+  return tabs.some((tab) => tab.href === pathname);
+}
 
 export function useTabDirection(index: number) {
   const [tab, setTab] = useState({index, direction: 1});

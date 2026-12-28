@@ -52,27 +52,16 @@ function FrozenRouter({children}: {children: ReactNode}) {
 export function SiteEnter({children}: {children: ReactNode}) {
   const {played} = useGreetingReveal();
   const [skipIntro] = useState(played);
-  const pathname = usePathname();
-  const isAbout = pathname === "/";
-  const fillViewport = !isAbout;
+  const isCanvas = usePathname() === "/canvas";
 
   return (
     <div
-      className={
-        fillViewport
-          ? "flex min-h-full flex-col"
-          : // Between the bottom glass (z-10 on about) and the top glass
-            // (z-30), so HomeFooter can sit above the blur without lifting
-            // the greeting/headshot over the top overlay.
-            "relative z-[25] flex flex-col"
-      }
+      className={`flex flex-col ${isCanvas ? "relative z-[25] min-h-dvh" : "min-h-full"}`}
     >
       <AppearFade
         delay={0}
         instant={!skipIntro}
-        className={
-          fillViewport ? "flex min-h-full flex-1 flex-col" : "flex flex-col"
-        }
+        className="flex min-h-full flex-1 flex-col"
       >
         {children}
       </AppearFade>
@@ -85,24 +74,25 @@ export function PageFade({children}: {children: ReactNode}) {
   const [skipIntro] = useState(played);
   const segment = useSelectedLayoutSegment();
   const direction = useTabDirection(tabIndex(segment));
+  const isCanvas = segment === "canvas";
 
   return (
     <motion.div
-      className="w-full"
+      className={isCanvas ? "flex w-full flex-1 flex-col" : "w-full"}
       initial={skipIntro ? false : {opacity: 0}}
       animate={{opacity: ready ? 1 : 0}}
       transition={appearFade}
       style={{pointerEvents: ready ? undefined : "none"}}
     >
-      <div className="relative grid w-full grid-cols-1 grid-rows-1 overflow-x-clip [overflow-anchor:none]">
+      <div className="relative grid w-full flex-1 grid-cols-1 grid-rows-1 overflow-x-clip [overflow-anchor:none]">
         {/* Finish the exit before mounting the latest requested tab, including
             when navigation changes again during an exit. */}
         <AnimatePresence custom={direction} mode="wait" initial={false}>
           <motion.div
-            key={segment ?? "about"}
-            className="relative col-start-1 row-start-1 w-full"
+            key={segment ?? "work"}
+            className={`relative col-start-1 row-start-1 w-full ${isCanvas ? "flex flex-col" : ""}`}
             custom={direction}
-            variants={segment === "work" ? workSlideVariants : tabSlideVariants}
+            variants={segment === null ? workSlideVariants : tabSlideVariants}
             initial="enter"
             animate="center"
             exit="exit"
