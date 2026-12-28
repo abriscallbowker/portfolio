@@ -697,19 +697,29 @@ export function WorkCarousel({
   }, []);
 
   useEffect(() => {
-    let lastGalleryWheel = -Infinity;
+    let galleryDelta = 0;
+    let lastDecay = -Infinity;
     const onWheel = (event: WheelEvent) => {
       if (zoomedRef.current) {
-        lastGalleryWheel = event.timeStamp;
+        galleryDelta = event.deltaMode === 0 ? event.deltaY : 0;
+        lastDecay = event.timeStamp;
         return;
       }
-      // Trackpad momentum can outlive the dialog. Keep the rest of that
-      // gesture out of the carousel until the same idle gap used for snaps.
-      if (event.timeStamp - lastGalleryWheel < SNAP_IDLE_MS) {
-        lastGalleryWheel = event.timeStamp;
+      // Only suppress fading vertical trackpad momentum from the gallery.
+      // Repeated equal deltas mustn't keep extending the guard indefinitely.
+      if (
+        event.timeStamp - lastDecay < SNAP_IDLE_MS &&
+        event.deltaMode === 0 &&
+        Math.abs(event.deltaY) > Math.abs(event.deltaX) &&
+        event.deltaY * galleryDelta > 0 &&
+        Math.abs(event.deltaY) <= Math.abs(galleryDelta)
+      ) {
+        if (event.deltaY !== galleryDelta) lastDecay = event.timeStamp;
+        galleryDelta = event.deltaY;
         event.preventDefault();
         return;
       }
+      galleryDelta = 0;
       // Let mobile vertical wheel gestures scroll the page without
       // driving the carousel.
       if (
