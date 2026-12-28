@@ -3,8 +3,7 @@
 import {useWritingFilter} from "@/components/writing-filter";
 import {appearPop, hoverSpring, snappySpring} from "@/lib/motion";
 import {formatListDate} from "@/lib/dates";
-import {urlFor} from "@/sanity/lib/image";
-import type {WritingListItem} from "@/sanity/lib/types";
+import type {WritingListItem} from "@/lib/writing";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,13 +28,10 @@ function WritingListItem({
 }: {
   post: WritingListItem;
 }) {
-  const coverUrl = post.coverImage?.asset
-    ? urlFor(post.coverImage).width(128).height(132).fit("crop").url()
-    : null;
-
   return (
     <MotionLink
       href={`/writing/${post.slug}`}
+      prefetch={false}
       scroll={false}
       className="relative flex items-center px-4 py-2"
       initial="rest"
@@ -49,7 +45,7 @@ function WritingListItem({
           {formatListDate(post.publishedAt)}
         </span>
       </motion.div>
-      {coverUrl ? (
+      {post.coverUrl ? (
         <div className="pointer-events-none absolute top-1/2 right-4 hidden size-16 -translate-y-1/2 overflow-hidden md:block">
           <motion.div
             aria-hidden
@@ -57,10 +53,11 @@ function WritingListItem({
             variants={coverVariants}
           >
             <Image
-              src={coverUrl}
+              src={post.coverUrl}
               alt=""
               width={64}
               height={66}
+              quality={80}
               className="h-[66px] w-16 max-w-none object-cover"
             />
           </motion.div>
@@ -90,7 +87,7 @@ export function WritingList({
     return (
       <ul className="flex w-full flex-col gap-6">
         {visible.map((post) => (
-          <li key={post._id}>
+          <li key={post.slug}>
             <WritingListItem post={post} />
           </li>
         ))}
@@ -131,7 +128,7 @@ export function WritingList({
         ) : (
           visible.map((post) => (
             <motion.li
-              key={post._id}
+              key={post.slug}
               layout
               initial={instant ? false : itemEnter}
               animate={itemShown}

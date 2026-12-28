@@ -17,14 +17,12 @@ const SHOWCASE_CARD_KEY = "showcase-return-card";
 
 type RouteHistoryValue = {
   previousPathname: string | null;
-  returnCardId: string | null;
   rememberShowcaseCard: (id: string) => void;
   takeShowcaseCard: () => string | null;
 };
 
 const RouteHistoryContext = createContext<RouteHistoryValue>({
   previousPathname: null,
-  returnCardId: null,
   rememberShowcaseCard: () => {},
   takeShowcaseCard: () => null,
 });
@@ -111,43 +109,33 @@ function ScrollToTop() {
 
 export function RouteHistoryProvider({children}: {children: ReactNode}) {
   const pathname = usePathname();
-  const historyRef = useRef<{current: string; previous: string | null}>({
+  const [route, setRoute] = useState<{current: string; previous: string | null}>({
     current: pathname,
     previous: null,
   });
   const lastTakenRef = useRef<{id: string; at: number} | null>(null);
-  const [returnCardId, setReturnCardId] = useState<string | null>(null);
   const returnCardIdRef = useRef<string | null>(null);
 
-  useLayoutEffect(() => {
-    const stored = readStoredCardId();
-    if (stored) {
-      returnCardIdRef.current = stored;
-      setReturnCardId(stored);
-    }
-  }, []);
-
-  if (historyRef.current.current !== pathname) {
+  if (route.current !== pathname) {
     // Article → article (the More list) keeps `previous` pointing at
     // where the visitor entered the section, so home can still return
     // to showcase. Writing list → article is a new step, so home can
     // return to the writing tab.
     const articleToArticle =
-      isArticlePath(historyRef.current.current) &&
+      isArticlePath(route.current) &&
       isArticlePath(pathname) &&
-      firstSegment(historyRef.current.current) === firstSegment(pathname);
-    historyRef.current = {
+      firstSegment(route.current) === firstSegment(pathname);
+    setRoute({
       current: pathname,
       previous: articleToArticle
-        ? historyRef.current.previous
-        : historyRef.current.current,
-    };
+        ? route.previous
+        : route.current,
+    });
   }
 
   const rememberShowcaseCard = useCallback((id: string) => {
     lastTakenRef.current = null;
     returnCardIdRef.current = id;
-    setReturnCardId(id);
     writeStoredCardId(id);
   }, []);
 
@@ -156,7 +144,6 @@ export function RouteHistoryProvider({children}: {children: ReactNode}) {
     if (fresh) {
       lastTakenRef.current = {id: fresh, at: Date.now()};
       returnCardIdRef.current = null;
-      setReturnCardId(null);
       writeStoredCardId(null);
       return fresh;
     }
@@ -167,12 +154,11 @@ export function RouteHistoryProvider({children}: {children: ReactNode}) {
 
   const value = useMemo(
     () => ({
-      previousPathname: historyRef.current.previous,
-      returnCardId,
+      previousPathname: route.previous,
       rememberShowcaseCard,
       takeShowcaseCard,
     }),
-    [pathname, rememberShowcaseCard, returnCardId, takeShowcaseCard],
+    [route.previous, rememberShowcaseCard, takeShowcaseCard],
   );
 
   return (
@@ -194,9 +180,9 @@ export function usePreviousPathname() {
 }
 
 export function useShowcaseReturn() {
-  const {returnCardId, rememberShowcaseCard, takeShowcaseCard} =
+  const {rememberShowcaseCard, takeShowcaseCard} =
     useContext(RouteHistoryContext);
-  return {returnCardId, rememberShowcaseCard, takeShowcaseCard};
+  return {rememberShowcaseCard, takeShowcaseCard};
 }
 
 export function isShowcasePath(pathname: string | null) {

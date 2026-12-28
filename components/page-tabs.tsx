@@ -12,6 +12,14 @@ export const tabs = [
   {href: "/showcase", label: "Showcase"},
 ] as const;
 
+export function useTabDirection(index: number) {
+  const [tab, setTab] = useState({index, direction: 1});
+  if (index !== -1 && tab.index !== index) {
+    setTab({index, direction: index > tab.index ? 1 : -1});
+  }
+  return tab.direction;
+}
+
 const HOVER_GROW = 0.28;
 
 type TabMetrics = {left: number; width: number};

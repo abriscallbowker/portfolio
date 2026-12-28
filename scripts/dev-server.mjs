@@ -19,12 +19,12 @@ function canListen(port, host) {
   });
 }
 
-export async function findAvailablePort(startPort) {
+export async function findAvailablePort(startPort, lastPort = 65535) {
   if (!Number.isInteger(startPort) || startPort < 1 || startPort > 65535) {
     throw new Error("Starting port must be an integer between 1 and 65535.");
   }
 
-  for (let port = startPort; port <= 65535; port += 1) {
+  for (let port = startPort; port <= lastPort; port += 1) {
     // On macOS, wildcard binds can coexist with existing loopback listeners.
     // Check each address family and its loopback address explicitly.
     let available = true;
@@ -37,18 +37,21 @@ export async function findAvailablePort(startPort) {
     if (available) return port;
   }
 
-  throw new Error(`No available port found from ${startPort} to 65535.`);
+  throw new Error(`No available port found from ${startPort} to ${lastPort}.`);
 }
 
 async function main() {
   const [startPort, command, ...args] = process.argv.slice(2);
   if (!command) throw new Error("Usage: dev-server.mjs <port> <command> [args...]");
 
-  // The combined launcher passes its workspace-specific port explicitly.
   const portIndex = args.indexOf("--port");
-  const requestedPort = portIndex >= 0 ? args[portIndex + 1] : startPort;
+  const workspacePort = portIndex < 0 && process.env.CONDUCTOR_PORT;
+  const requestedPort = Number(portIndex >= 0 ? args[portIndex + 1] : workspacePort || startPort);
   if (portIndex >= 0) args.splice(portIndex, 2);
-  const port = await findAvailablePort(Number(requestedPort));
+  if (workspacePort && (!Number.isInteger(requestedPort) || requestedPort < 1 || requestedPort > 65526)) {
+    throw new Error("CONDUCTOR_PORT must be an integer between 1 and 65526.");
+  }
+  const port = await findAvailablePort(requestedPort, workspacePort ? requestedPort + 9 : 65535);
   console.log(`[dev] ${command}: using port ${port}`);
   const child = spawn(command, [...args, "--port", String(port)], {
     stdio: "inherit",

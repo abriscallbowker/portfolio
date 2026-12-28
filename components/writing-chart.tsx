@@ -1042,14 +1042,13 @@ function DonutChart({
   setHovered: (mark: ActiveMark | null) => void;
   selectMark: (mark: ActiveMark, seriesLevel: boolean) => void;
 }) {
-  let angle = -Math.PI / 2;
-  const slices = percents.slice(0, visibleCount).map((percent, series) => {
-    const sweep = (percent / 100) * Math.PI * 2;
-    const start = angle;
-    const end = angle + sweep;
-    angle = end;
-    return {percent, series, start, end, mid: (start + end) / 2};
-  });
+  const slices = [];
+  let start = -Math.PI / 2;
+  for (const [series, percent] of percents.slice(0, visibleCount).entries()) {
+    const end = start + (percent / 100) * Math.PI * 2;
+    slices.push({percent, series, start, end, mid: (start + end) / 2});
+    start = end;
+  }
   const orderedSlices = [...slices].sort((a, b) => {
     const aActive = active?.series === a.series ? 1 : 0;
     const bActive = active?.series === b.series ? 1 : 0;

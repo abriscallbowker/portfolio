@@ -1,8 +1,13 @@
+"use client";
+
 import { SocialLinks } from "@/components/social-links";
 import Image from "next/image";
 import Link from "next/link";
+import { useRef } from "react";
 
 export function AboutBio() {
+  const preview = useRef<HTMLVideoElement>(null);
+
   return (
     <div className="flex flex-col gap-8 text-body-md text-ink">
       <div className="flex flex-col gap-5 px-4">
@@ -11,6 +16,12 @@ export function AboutBio() {
           <Link
             href="/writing/joining-prax"
             scroll={false}
+            prefetch={false}
+            onPointerEnter={() => {
+              const video = preview.current;
+              if (video?.offsetWidth) void video.play().catch(() => {});
+            }}
+            onPointerLeave={() => preview.current?.pause()}
             className="group relative ml-[8px] inline-flex items-center gap-1.5"
           >
             <span className="inline-flex items-center gap-1.5 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60">
@@ -24,7 +35,8 @@ export function AboutBio() {
               Prax Industries.
             </span>
             <video
-              autoPlay
+              ref={preview}
+              preload="none"
               muted
               loop
               playsInline
@@ -36,7 +48,7 @@ export function AboutBio() {
               <source
                 src="/prax-loop.mp4"
                 type="video/mp4"
-                media="(hover: hover) and (pointer: fine)"
+                media="(min-width: 810px) and (hover: hover) and (pointer: fine)"
               />
             </video>
           </Link>

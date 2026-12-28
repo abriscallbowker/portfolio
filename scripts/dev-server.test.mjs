@@ -35,7 +35,7 @@ test("skips multiple occupied ports and passes the selected port to the command"
   const {stdout} = await exec(process.execPath, [
     launcher, String(firstPort), process.execPath,
     "-e", "console.log(JSON.stringify(process.argv.slice(1)))", "--",
-  ]);
+  ], {env: {...process.env, CONDUCTOR_PORT: ""}});
   assert.ok(stdout.includes(JSON.stringify(["--port", String(expectedPort)])));
 });
 
@@ -45,7 +45,7 @@ test("rejects invalid starting ports", async () => {
   }
 });
 
-test("uses an explicit --port from the combined launcher instead of the default", async (t) => {
+test("uses an explicit --port instead of the workspace port or default", async (t) => {
   const busyPort = await occupyPort(t);
   const defaultPort = await findAvailablePort(busyPort);
   const requestedPort = await findAvailablePort(defaultPort + 1);
@@ -53,8 +53,20 @@ test("uses an explicit --port from the combined launcher instead of the default"
     launcher, String(busyPort), process.execPath,
     "-e", "console.log(JSON.stringify(process.argv.slice(1)))", "--",
     "--port", String(requestedPort),
-  ]);
+  ], {env: {...process.env, CONDUCTOR_PORT: String(defaultPort)}});
   assert.ok(stdout.includes(JSON.stringify(["--port", String(requestedPort)])));
+});
+
+test("uses the workspace port range and respects its upper bound", async (t) => {
+  const busyPort = await occupyPort(t);
+  await assert.rejects(findAvailablePort(busyPort, busyPort), /No available port/);
+  const base = Math.min(busyPort, 65526);
+  const expectedPort = await findAvailablePort(base, base + 9);
+  const {stdout} = await exec(process.execPath, [
+    launcher, "3000", process.execPath,
+    "-e", "console.log(JSON.stringify(process.argv.slice(1)))", "--",
+  ], {env: {...process.env, CONDUCTOR_PORT: String(base)}});
+  assert.ok(stdout.includes(JSON.stringify(["--port", String(expectedPort)])));
 });
 
 for (const host of ["127.0.0.1", "0.0.0.0", "::1", "::"]) {

@@ -1,20 +1,12 @@
-type PortableChild = {
-  text?: string;
-};
+import {plainText, type RichText, type WritingBlock} from "@/lib/writing";
 
-type PortableBlock = {
-  _type?: string;
-  children?: PortableChild[];
-};
+export function wordCount(body: WritingBlock[]) {
+  const text = body.flatMap((block): RichText[] => {
+    if (typeof block === "string" || Array.isArray(block)) return [block];
+    if (block.type === "list") return block.items;
+    if (block.type === "heading" || block.type === "quote") return [block.text];
+    return [];
+  });
 
-export function wordCount(blocks: unknown[] | null | undefined) {
-  if (!blocks?.length) return 0;
-
-  const text = (blocks as PortableBlock[])
-    .filter((block) => block._type === "block")
-    .flatMap((block) => block.children ?? [])
-    .map((child) => child.text ?? "")
-    .join(" ");
-
-  return text.trim().split(/\s+/).filter(Boolean).length;
+  return text.map((value) => plainText(value, " ")).join(" ").split(/\s+/).filter(Boolean).length;
 }
