@@ -345,7 +345,7 @@ export function WorkCarousel({
     containerWidth: 0,
   });
 
-  const maxCardHeight = useCarouselBudget(md, items.length > 0, sectionRef);
+  const maxCardHeight = useCarouselBudget(md, items.length > 0 && !zoomedItem, sectionRef);
   const x = useMotionValue(0);
   const gap = cardGap(md);
   const layoutOpts = useMemo<LayoutOpts>(
@@ -893,8 +893,6 @@ export function WorkCarousel({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        {/* The hard clip lives here (not on .work-carousel) so the edge
-            blur strips can overhang the clip line; see .work-edge-blur. */}
         <div
           ref={containerRef}
           className="work-viewport relative flex h-full items-center overflow-x-clip"
@@ -909,14 +907,6 @@ export function WorkCarousel({
             onSelect={onSelect}
           />
         </div>
-        <div
-          className="work-edge-blur work-edge-blur--left"
-          aria-hidden="true"
-        />
-        <div
-          className="work-edge-blur work-edge-blur--right"
-          aria-hidden="true"
-        />
       </div>
 
       <div className="site-column w-full px-4 pt-6" aria-live="polite">
@@ -973,9 +963,12 @@ function WorkGallery({
     const section = sectionRef.current;
     const cover = section?.querySelector<HTMLElement>("[aria-current=true] .work-card");
     const caption = section?.querySelector<HTMLElement>("[data-work-caption]");
-    // Keep the page the same width when showModal hides a desktop scrollbar.
+    // Save the page position before pinning the body or moving focus.
+    const {scrollX, scrollY} = window;
     const root = document.documentElement;
     root.style.setProperty("--work-scrollbar-width", `${window.innerWidth - root.clientWidth}px`);
+    root.style.setProperty("--work-page-top", `${-scrollY}px`);
+    root.dataset.workLocked = "";
     dialog.showModal();
 
     // Scale the panel separately so both elements can travel in viewport
@@ -1012,13 +1005,21 @@ function WorkGallery({
     return () => {
       animations.forEach((animation) => animation.cancel());
       delete scroller.dataset.entering;
+      // Stop any remaining gallery momentum before returning focus.
+      scroller.scrollTo({top: scroller.scrollTop, behavior: "instant"});
       dialog.close();
-      root.style.removeProperty("--work-scrollbar-width");
       // Settling across the loop boundary can change which copy is centred.
       const card = section?.querySelector<HTMLButtonElement>("[aria-current=true]");
       if (card) {
         card.dataset.galleryReturn = "";
         card.focus({preventScroll: true});
+      }
+
+      delete root.dataset.workLocked;
+      root.style.removeProperty("--work-page-top");
+      root.style.removeProperty("--work-scrollbar-width");
+      if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+        window.scrollTo({left: scrollX, top: scrollY, behavior: "instant"});
       }
     };
   }, [reduceMotion, sectionRef]);
@@ -1040,7 +1041,7 @@ function WorkGallery({
       <div
         ref={panelRef}
         aria-hidden="true"
-        className="absolute inset-0 rounded-[inherit] border border-border bg-background shadow-[0_24px_80px_rgb(0_0_0/0.14),0_4px_16px_rgb(0_0_0/0.05)]"
+        className="work-gallery-panel absolute inset-0 rounded-[inherit] border border-border bg-background shadow-[0_24px_80px_rgb(0_0_0/0.14),0_4px_16px_rgb(0_0_0/0.05)]"
       />
       <button
         type="button"
