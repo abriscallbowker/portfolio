@@ -369,20 +369,19 @@ body {
   }
 
   .work-viewport {
-    mask-image: linear-gradient(
+    --fade-left: 0px;
+    --fade-right: 0px;
+    --edge-mask: linear-gradient(
       to right,
-      transparent,
-      black 14%,
-      black 86%,
-      transparent
+      transparent var(--fade-left),
+      black calc(var(--fade-left) + 14%),
+      black calc(86% - var(--fade-right)),
+      transparent calc(100% - var(--fade-right))
     );
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent,
-      black 14%,
-      black 86%,
-      transparent
-    );
+    -webkit-mask-image: var(--edge-mask);
+    mask-image: var(--edge-mask);
+    /* Exclude fully masked cards from pointer hit testing. */
+    clip-path: inset(0 var(--fade-right) 0 var(--fade-left));
   }
 }
 
