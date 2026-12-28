@@ -1090,7 +1090,7 @@ function WorkGallery({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="work-gallery fixed inset-0 m-auto h-[90dvh] max-h-none w-[calc(100%-1.5rem)] max-w-[688px] overflow-visible rounded-[28px] bg-transparent text-ink backdrop:bg-transparent md:backdrop:backdrop-blur-sm"
+      className="work-gallery fixed inset-0 m-auto h-[90dvh] max-h-none w-[calc(100%-1.5rem)] max-w-[688px] overflow-visible rounded-[28px] bg-transparent text-ink backdrop:bg-background/95 md:backdrop:bg-transparent md:backdrop:backdrop-blur-sm"
     >
       <div
         ref={panelRef}
@@ -1126,7 +1126,7 @@ function WorkGallery({
           {item.gallery.map((media) => (
             <div
               key={media.type === "image" ? media.src.src : media.src}
-              className="overflow-hidden rounded-[18px] bg-foreground"
+              className="overflow-hidden rounded-[20px] bg-foreground md:rounded-[18px]"
             >
               {media.type === "image" ? (
                 <Image
