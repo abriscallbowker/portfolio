@@ -19,14 +19,14 @@ Run `npm run build` to generate the production pages and `npm start` to serve th
 
 - **Writing** — Each article has its own folder under `content/writing/`. Edit the article’s `index.ts` and keep its images alongside it. For a new post, copy a folder, set a unique slug and an ISO publication date, then import the article in `content/writing/index.ts` and add it to the array. Posts are sorted by publication date.
 - **Formatting** — Use strings for paragraphs and arrays for inline links or emphasis. See `content/writing/ds/index.ts` for examples of headings and videos, and `content/writing/jelly/index.ts` for images and numbered lists. Keep existing heading IDs stable so shared links still work.
-- **Showcase** — Edit `content/showcase/index.ts` in display order. Import each image from the same folder and point `linkedSlug` at the corresponding article.
+- **Work** — Edit `content/work/index.ts` in display order. Import each image from the same folder and set `gallery` to the corresponding article media.
 - **About** — Edit `components/about-bio.tsx` and `lib/site.ts`. The supporting files live in `public/`.
 
 Content changes go live when the site is rebuilt and deployed.
 
 ## Media
 
-Keep original images alongside the article or showcase that uses them. Next.js generates responsive AVIF and WebP versions for article images, thumbnails and carousel cards. Opening a showcase image at full size uses the original.
+Keep original images alongside the article or work that uses them. Next.js generates responsive AVIF and WebP versions for article images, thumbnails and carousel cards.
 
 For article videos, keep the source in `content/originals/videos/<slug>/`. Export a muted H.264 MP4 with fast start enabled for playback. Aim for at least twice the article width (608 CSS pixels) when the source allows. Check fine text and the loop timing against the original.
 
@@ -36,7 +36,7 @@ For article videos, keep the source in `content/originals/videos/<slug>/`. Expor
 
 ## Import archive
 
-`content/archive/media.csv` records the paths, original filenames, byte counts and SHA-1 checksums of all 114 images and 32 videos at import. All 146 originals matched their uploads. This inventory is a snapshot. The site reads the article and showcase files directly.
+`content/archive/media.csv` records the paths, original filenames, byte counts and SHA-1 checksums of all 114 images and 32 videos at import. All 146 originals matched their uploads. This inventory is a snapshot. The site reads the article and work files directly.
 
 `content/archive/` holds media unused by published pages. Git and Vercel ignore the archive, `content/originals/` and `content/private/`. Fresh clones contain the files needed to run the site.
 

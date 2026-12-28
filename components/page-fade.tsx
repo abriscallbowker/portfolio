@@ -22,7 +22,7 @@ const tabSlideVariants = {
 };
 
 // Keep the gallery stationary while fading between tabs.
-const showcaseSlideVariants = {
+const workSlideVariants = {
   enter: {opacity: 0, x: 0},
   center: {opacity: 1, x: 0},
   exit: {
@@ -34,7 +34,7 @@ const showcaseSlideVariants = {
 
 function tabIndex(segment: string | null) {
   if (segment === "writing") return 1;
-  if (segment === "showcase") return 2;
+  if (segment === "work") return 2;
   return 0;
 }
 
@@ -104,7 +104,7 @@ export function PageFade({children}: {children: ReactNode}) {
             key={segment ?? "about"}
             className="relative col-start-1 row-start-1 w-full"
             custom={direction}
-            variants={segment === "showcase" ? showcaseSlideVariants : tabSlideVariants}
+            variants={segment === "work" ? workSlideVariants : tabSlideVariants}
             initial="enter"
             animate="center"
             exit="exit"

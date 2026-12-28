@@ -4,28 +4,14 @@ import {useReducedMotion} from "motion/react";
 import {usePathname} from "next/navigation";
 import {
   createContext,
-  useCallback,
   useContext,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 
-const SHOWCASE_CARD_KEY = "showcase-return-card";
-
-type RouteHistoryValue = {
-  previousPathname: string | null;
-  rememberShowcaseCard: (id: string) => void;
-  takeShowcaseCard: () => string | null;
-};
-
-const RouteHistoryContext = createContext<RouteHistoryValue>({
-  previousPathname: null,
-  rememberShowcaseCard: () => {},
-  takeShowcaseCard: () => null,
-});
+const RouteHistoryContext = createContext<string | null>(null);
 
 function firstSegment(pathname: string) {
   return pathname.split("/")[1] ?? "";
@@ -34,23 +20,6 @@ function firstSegment(pathname: string) {
 function isArticlePath(pathname: string) {
   const segment = firstSegment(pathname);
   return Boolean(segment) && pathname !== `/${segment}` && pathname !== `/${segment}/`;
-}
-
-function readStoredCardId() {
-  try {
-    return sessionStorage.getItem(SHOWCASE_CARD_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredCardId(id: string | null) {
-  try {
-    if (id) sessionStorage.setItem(SHOWCASE_CARD_KEY, id);
-    else sessionStorage.removeItem(SHOWCASE_CARD_KEY);
-  } catch {
-    // Ignore private-mode / disabled storage.
-  }
 }
 
 function ScrollToTop() {
@@ -68,7 +37,7 @@ function ScrollToTop() {
     const isWritingDetail =
       firstSegment(pathname) === "writing" && isArticlePath(pathname);
 
-    if (isShowcasePath(pathname) || isWritingDetail) {
+    if (pathname === "/work" || isWritingDetail) {
       isFirstNavigation.current = false;
       const resetScroll = () => {
         const top =
@@ -113,14 +82,9 @@ export function RouteHistoryProvider({children}: {children: ReactNode}) {
     current: pathname,
     previous: null,
   });
-  const lastTakenRef = useRef<{id: string; at: number} | null>(null);
-  const returnCardIdRef = useRef<string | null>(null);
 
   if (route.current !== pathname) {
-    // Article → article (the More list) keeps `previous` pointing at
-    // where the visitor entered the section, so home can still return
-    // to showcase. Writing list → article is a new step, so home can
-    // return to the writing tab.
+    // Keep the original entry point when navigating between articles.
     const articleToArticle =
       isArticlePath(route.current) &&
       isArticlePath(pathname) &&
@@ -133,36 +97,8 @@ export function RouteHistoryProvider({children}: {children: ReactNode}) {
     });
   }
 
-  const rememberShowcaseCard = useCallback((id: string) => {
-    lastTakenRef.current = null;
-    returnCardIdRef.current = id;
-    writeStoredCardId(id);
-  }, []);
-
-  const takeShowcaseCard = useCallback(() => {
-    const fresh = returnCardIdRef.current ?? readStoredCardId();
-    if (fresh) {
-      lastTakenRef.current = {id: fresh, at: Date.now()};
-      returnCardIdRef.current = null;
-      writeStoredCardId(null);
-      return fresh;
-    }
-    const last = lastTakenRef.current;
-    if (last && Date.now() - last.at < 1000) return last.id;
-    return null;
-  }, []);
-
-  const value = useMemo(
-    () => ({
-      previousPathname: route.previous,
-      rememberShowcaseCard,
-      takeShowcaseCard,
-    }),
-    [route.previous, rememberShowcaseCard, takeShowcaseCard],
-  );
-
   return (
-    <RouteHistoryContext.Provider value={value}>
+    <RouteHistoryContext.Provider value={route.previous}>
       <ScrollToTop />
       {children}
     </RouteHistoryContext.Provider>
@@ -176,15 +112,5 @@ export function RouteHistoryProvider({children}: {children: ReactNode}) {
  * doesn't shift it.
  */
 export function usePreviousPathname() {
-  return useContext(RouteHistoryContext).previousPathname;
-}
-
-export function useShowcaseReturn() {
-  const {rememberShowcaseCard, takeShowcaseCard} =
-    useContext(RouteHistoryContext);
-  return {rememberShowcaseCard, takeShowcaseCard};
-}
-
-export function isShowcasePath(pathname: string | null) {
-  return pathname === "/showcase";
+  return useContext(RouteHistoryContext);
 }

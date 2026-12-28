@@ -459,7 +459,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   }
 }
 
-.showcase-carousel {
+.work-carousel {
   /* Constrained view: cards hard-clip at the inner view's boundary (the
      overflow-x-clip element inside) and the edge blur strips overhang it. */
   max-width: min(820px, 76vw);
@@ -469,7 +469,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
    Keep the mask on the viewport so the overhanging blur can still sample
    the page background beyond it. */
 @media (min-width: 1025px) {
-  .showcase-viewport {
+  .work-viewport {
     mask-image: linear-gradient(
       to right,
       transparent,
@@ -501,7 +501,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
    background over a solid page-color fill. Masking (unlike overflow
    clipping) happens after the filter, so it doesn't reintroduce the
    boundary. */
-.showcase-edge-blur {
+.work-edge-blur {
   --edge-blur-width: clamp(56px, 9vw, 128px);
   --edge-blur-overhang: 56px;
   position: absolute;
@@ -512,8 +512,8 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   pointer-events: none;
 }
 
-.showcase-edge-blur::before,
-.showcase-edge-blur::after {
+.work-edge-blur::before,
+.work-edge-blur::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -522,16 +522,16 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
 /* Full-bleed gallery (no clipping, no edge blur) on phones and tablets,
    up to and including portrait 12.9" iPad Pro (1024px). */
 @media (max-width: 1024px) {
-  .showcase-carousel {
+  .work-carousel {
     max-width: none;
   }
 
-  .showcase-edge-blur {
+  .work-edge-blur {
     display: none;
   }
 }
 
-.showcase-edge-blur--left {
+.work-edge-blur--left {
   left: calc(-1 * var(--edge-blur-overhang));
   background: linear-gradient(
     to right,
@@ -540,7 +540,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   );
 }
 
-.showcase-edge-blur--right {
+.work-edge-blur--right {
   right: calc(-1 * var(--edge-blur-overhang));
   background: linear-gradient(
     to left,
@@ -549,7 +549,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   );
 }
 
-.showcase-edge-blur--left::before {
+.work-edge-blur--left::before {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   mask-image: linear-gradient(
@@ -564,7 +564,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   );
 }
 
-.showcase-edge-blur--left::after {
+.work-edge-blur--left::after {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   mask-image: linear-gradient(
@@ -579,7 +579,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   );
 }
 
-.showcase-edge-blur--right::before {
+.work-edge-blur--right::before {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   mask-image: linear-gradient(
@@ -594,7 +594,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   );
 }
 
-.showcase-edge-blur--right::after {
+.work-edge-blur--right::after {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   mask-image: linear-gradient(
@@ -609,14 +609,27 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   );
 }
 
-.showcase-card {
+.work-card-slot {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.work-card-slot:focus {
+  outline: none;
+}
+
+.work-card-slot:focus-visible:not([data-gallery-return]) .work-card {
+  outline: 2px solid rgb(18 18 18 / 40%);
+  outline-offset: 5px;
+}
+
+.work-card {
   position: relative;
   transform-origin: center center;
   transform-style: preserve-3d;
   will-change: transform;
 }
 
-.showcase-card-front {
+.work-card-front {
   position: relative;
   z-index: 2;
   width: 100%;
@@ -625,7 +638,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.12));
 }
 
-.showcase-card-depth {
+.work-card-depth {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -633,7 +646,7 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
   transform-style: preserve-3d;
 }
 
-.showcase-card-depth img {
+.work-card-depth img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -644,53 +657,51 @@ body:has(.about-footer) .progressive-blur-wrap--bottom {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .showcase-card-depth {
+  .work-card-depth {
     display: none;
   }
 }
 
-.showcase-card video::-webkit-media-controls {
+.work-card video::-webkit-media-controls {
   display: none !important;
 }
 
-.showcase-zoom-media {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: min(1200px, calc(100vw - 2rem));
-  max-height: calc(100dvh - 12rem);
-  object-fit: contain;
-  pointer-events: none;
-  filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.16));
+/* Let the cover and caption move across the panel edge before clipping
+   the scrollable gallery to the rounded corners. */
+.work-gallery [data-entering] {
+  overflow: visible;
 }
 
-@media (min-width: 810px) {
-  .showcase-zoom-media {
-    /* 580px = 2 × (250px caption min-width + 40px side pad) */
-    max-width: min(1200px, calc(100vw - 5rem), calc(100vw - 580px));
-    max-height: calc(100dvh - 5rem);
+.work-gallery [data-entering] .work-gallery-media {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-gallery-media {
+    transition: opacity 180ms ease-out;
+  }
+
+  .work-gallery[open]::backdrop {
+    animation: work-backdrop-in 320ms ease-out;
   }
 }
 
-/* Safari-only (Chrome and Firefox don't parse -webkit-hyphens): the large
-   backdrop blur and media drop-shadow are expensive and render poorly
-   there, so use a fully opaque backdrop with no blur and no shadow. */
+@keyframes work-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+html:has(.work-gallery[open]) {
+  overflow: hidden;
+}
+
 @supports (-webkit-hyphens: none) {
-  .showcase-zoom-backdrop {
-    background-color: var(--background);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  .showcase-zoom-media {
-    filter: none;
-  }
-
   /* WebKit smears clamped edge pixels of a masked backdrop blur into
      visible streaks over the carousel's clip line, so drop the blur layers
      and keep only the gradient fade. */
-  .showcase-edge-blur::before,
-  .showcase-edge-blur::after {
+  .work-edge-blur::before,
+  .work-edge-blur::after {
     display: none;
   }
 }
