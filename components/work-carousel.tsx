@@ -57,28 +57,6 @@ const DEPTH_LAYER_GAP = 2;
 const MIN_CARD_HEIGHT = 140;
 const MOBILE_LAPTOP_INSET = 32;
 const CAPTION_RESERVE = 128;
-const MONTH_LABELS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-function formatScreenshotDate(date: ScreenshotItem["date"]) {
-  const month = date?.month;
-  const year = date?.year;
-  if (typeof month !== "number" || typeof year !== "number") return null;
-  const label = MONTH_LABELS[month - 1];
-  return label ? `${label} ${year}` : null;
-}
 
 type LayoutOpts = {
   md: boolean;
@@ -1155,7 +1133,7 @@ function WorkCaption({
   titleId?: string;
   descriptionId?: string;
 }) {
-  const dateLabel = titleId ? item.date.year : formatScreenshotDate(item.date);
+  const year = item.date.year;
 
   return (
     <div className="flex flex-col gap-2 text-center">
@@ -1163,8 +1141,8 @@ function WorkCaption({
         <h2 id={titleId} className="text-body-md font-medium text-ink">
           {item.title}
         </h2>
-        {dateLabel ? (
-          <p className="text-body-md font-medium text-ink/30">{dateLabel}</p>
+        {year ? (
+          <p className="text-body-md font-medium text-ink/30">{year}</p>
         ) : null}
       </div>
       {item.description ? (
