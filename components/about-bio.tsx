@@ -5,7 +5,7 @@ export function AboutBio() {
     <div className="site-column flex flex-col gap-5 px-4 text-[16px] leading-6 tracking-[0.01em] text-ink md:text-[15px]">
       <p>
         I currently lead design at{" "}
-        <a href="https://prax.io" className={linkStyle}>Prax Industries</a>.{" "}
+        <a href="https://prax.io" target="_blank" rel="noreferrer" className={linkStyle}>Prax Industries</a>.{" "}
         Working on a diverse range of software, AI agents, and hardware for
         physical industries. Some of the products I&apos;ve helped build include
         Prism, ChatPLC, and more.
@@ -13,7 +13,7 @@ export function AboutBio() {
       <p>
         My love for design started in 2015, when I began selling graphic designs
         on Shutterstock. In 2020, I discovered product design. From 2021 to 2024,
-        I worked at <a href="https://caura.com" className={linkStyle}>Caura</a>,
+        I worked at <a href="https://caura.com" target="_blank" rel="noreferrer" className={linkStyle}>Caura</a>,
         a startup building a mobile app to help drivers better
         manage their vehicle, where I ended up leading product and design.
       </p>
