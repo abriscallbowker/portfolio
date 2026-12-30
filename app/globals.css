@@ -468,6 +468,22 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   outline: none;
 }
 
+.work-card .work-media {
+  position: relative;
+  transform: var(--projection);
+}
+
+.work-card .work-media[data-type="mobile"]::before {
+  content: "";
+  position: absolute;
+  inset: 0.4% 1%;
+  z-index: -1;
+  border-radius: 16% / 8%;
+  background: linear-gradient(#919194, #39393c 9%, #626266 12%, #424245 24% 78%, #67676b 91%, #969699);
+  box-shadow: inset 0 0 0 1px #17171980;
+  transform: translateX(var(--back-shift, 0px));
+}
+
 .work-card video::-webkit-media-controls {
   display: none !important;
 }
