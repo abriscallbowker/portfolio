@@ -6,7 +6,7 @@ export function AboutBio() {
       <p>
         I currently lead design at{" "}
         <a href="https://prax.io" className={linkStyle}>Prax Industries</a>.{" "}
-        Working on a diverse range of software, AI agent, and hardware for
+        Working on a diverse range of software, AI agents, and hardware for
         physical industries. Some of the products I&apos;ve helped build include
         Prism, ChatPLC, and more.
       </p>
