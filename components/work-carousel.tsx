@@ -288,7 +288,7 @@ export function WorkCarousel({
     if (!desktop || zoomedItem || !viewport || !vertical || cards.length < 2) return;
     const horizontalEnd = viewport.scrollWidth - viewport.clientWidth;
     const verticalEnd = vertical.scrollHeight - vertical.clientHeight;
-    let nativeVertical = false;
+    let wheelMode: "vertical" | "direct" | undefined;
     let lastHorizontal = -Infinity;
     let remainder = 0;
     let timer: number | undefined;
@@ -299,7 +299,8 @@ export function WorkCarousel({
       window.clearTimeout(timer);
       window.clearTimeout(restoreTimer);
       timer = undefined;
-      nativeVertical = false;
+      restoreTimer = undefined;
+      wheelMode = undefined;
       remainder = 0;
       delete viewport.dataset.wheeling;
     };
@@ -310,7 +311,8 @@ export function WorkCarousel({
         return;
       }
       timer = undefined;
-      nativeVertical = false;
+      restoreTimer = undefined;
+      wheelMode = undefined;
       remainder = 0;
       const position = viewport.scrollLeft;
       const distance = position - start;
@@ -343,7 +345,7 @@ export function WorkCarousel({
     const inRange = (position: number, end: number) => Math.min(end, Math.max(0, position));
 
     const onVerticalScroll = () => {
-      if (!nativeVertical) return;
+      if (wheelMode !== "vertical") return;
       const top = vertical.scrollTop;
       const left = top >= verticalEnd ? horizontalEnd : Math.max(0, top);
       if (inRange(viewport.scrollLeft, horizontalEnd) !== left) viewport.scrollLeft = left;
@@ -351,7 +353,7 @@ export function WorkCarousel({
     };
 
     const onHorizontalScroll = () => {
-      if (nativeVertical) return onVerticalScroll();
+      if (wheelMode === "vertical") return onVerticalScroll();
       const left = viewport.scrollLeft;
       const top = left >= horizontalEnd ? verticalEnd : Math.max(0, left);
       // A late snap event at the same edge must not reset a native bounce.
@@ -361,29 +363,34 @@ export function WorkCarousel({
     const onWheel = (event: WheelEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (!event.deltaX && !event.deltaY) return;
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+      const horizontal = Math.abs(event.deltaX) >= Math.abs(event.deltaY);
+      const left = inRange(viewport.scrollLeft, horizontalEnd);
+
+      // A fresh horizontal swipe belongs to the native viewport. During a
+      // vertical gesture or its snap, the browser may still target the outer
+      // scroller, so take over both axes until the wheel goes idle.
+      if (horizontal && !wheelMode && restoreTimer === undefined) {
         lastHorizontal = event.timeStamp;
-        restoreSnap();
         return;
       }
 
-      const left = inRange(viewport.scrollLeft, horizontalEnd);
-      if (timer === undefined) {
+      if (!wheelMode) {
         window.clearTimeout(restoreTimer);
+        restoreTimer = undefined;
         start = left;
-        // A quick axis change can leave the browser latched to the horizontal
-        // viewport. Forward that gesture and input over controls directly.
-        nativeVertical = event.timeStamp - lastHorizontal >= WHEEL_IDLE_MS;
+        wheelMode = event.timeStamp - lastHorizontal < WHEEL_IDLE_MS ? "direct" : "vertical";
       }
-      if (!event.composedPath().includes(vertical)) nativeVertical = false;
-      const outward = event.deltaY < 0 ? left === 0 : left === horizontalEnd;
+      if (horizontal || !event.composedPath().includes(vertical)) wheelMode = "direct";
+
+      const delta = horizontal ? event.deltaX : event.deltaY;
+      const outward = delta < 0 ? left === 0 : left === horizontalEnd;
       if (!outward) viewport.dataset.wheeling = "";
       scheduleSettle();
-      if (nativeVertical || outward) return;
+      if (wheelMode === "vertical" || outward) return;
 
       if (event.cancelable) event.preventDefault();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
-      const next = inRange(left + event.deltaY * unit + remainder, horizontalEnd);
+      const next = inRange(left + delta * unit + remainder, horizontalEnd);
       viewport.scrollLeft = next;
       // Some browsers round scrollLeft to whole pixels on every write.
       remainder = next - viewport.scrollLeft;
