@@ -10,6 +10,7 @@ import chatplc from "./chatplc.webp";
 import chatplcDark from "./chatplc-dark.webp";
 import archive from "./archive.webp";
 import caura from "./caura.png";
+import jpmorgan from "./jpmorgan.webp";
 
 import type {Article} from "@/lib/writing";
 import archiveArticle from "@/content/writing/archive";
@@ -139,5 +140,17 @@ export const work: ScreenshotItem[] = [
     gallery: gallery(cauraArticle).sort((a, b) => integrationOrder(a) - integrationOrder(b)),
     image: caura,
     alt: "Screenshot of the Caura home screen",
+  },
+  {
+    id: "27b46277-6348-4f7c-aa55-93c92fe7a230",
+    title: "JPMorgan",
+    type: "monitor",
+    wideBezel: true,
+    date: {year: 2019},
+    description: "Automated reconciliation workflow for FX trades.",
+    footnote: "visual reference, not accurate proprietary workflow",
+    gallery: [],
+    image: jpmorgan,
+    alt: "Alteryx workflow matching FX trades to confirmations and routing discrepancies for review.",
   },
 ];

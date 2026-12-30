@@ -45,16 +45,21 @@
 }
 
 .bezel {
+  --bezel-width: 1.85cqw;
   position: relative;
-  padding: 1.85%;
+  padding: var(--bezel-width);
   border-radius: 1.65cqw;
   background:
-    radial-gradient(circle at 50% 1.7%, #33405a 0.12cqw, #030406 0.28cqw, #212124 0.43cqw, transparent 0.5cqw),
+    radial-gradient(circle at 50% calc(var(--bezel-width) / 2), #33405a 0.12cqw, #030406 0.28cqw, #212124 0.43cqw, transparent 0.5cqw),
     linear-gradient(125deg, #202023, #09090a 38%, #101011);
   box-shadow:
     inset 0 0 0 0.18cqw #939496,
     inset 0 0.26cqw 0 #dedfe0,
     0 1.4cqw 2.6cqw -0.6cqw rgb(0 0 0 / 18%);
+}
+
+.bezel[data-wide] {
+  --bezel-width: 2.65cqw;
 }
 
 .bezel img,

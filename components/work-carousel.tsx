@@ -692,22 +692,24 @@ function WorkGallery({
         tabIndex={0}
         aria-label="Project gallery"
         className={`relative overflow-x-hidden overflow-y-auto overscroll-x-none overscroll-y-contain rounded-[inherit] px-4 [scrollbar-width:none] md:px-6 ${
-          singleImage ? "max-h-[90dvh] pt-16 pb-4" : "h-full pt-14 pb-4 md:pb-6"
+          singleImage ? "max-h-[90dvh] pt-16 pb-4 md:@container md:flex md:flex-col" : "h-full pt-14 pb-4 md:pb-6"
         }`}
       >
-        <div className="-mx-4 px-4 md:-mx-6 md:px-6">
+        <div className={singleImage ? "md:contents" : "-mx-4 px-4 md:-mx-6 md:px-6"}>
           <div
             ref={heroRef}
-            className="mx-auto max-w-full"
+            className="mx-auto min-h-0 max-w-full"
             style={{
               aspectRatio: deviceAspect(item),
-              width: wideGallery ? "100%" : `${deviceAspect(item) * 54}dvh`,
+              // Start at full width, then let the device shrink to fit above the caption.
+              flexBasis: singleImage ? `calc(100cqw / ${deviceAspect(item)})` : undefined,
+              width: wideGallery ? undefined : `${deviceAspect(item) * 54}dvh`,
             }}
           >
             <WorkDevice item={item} sizes={wideGallery ? gallerySizes : undefined} eager />
           </div>
         </div>
-        <div ref={captionRef} className="mx-auto my-6 w-fit max-w-full">
+        <div ref={captionRef} className={`mx-auto my-6 w-fit max-w-full ${singleImage ? "md:mb-0 md:shrink-0" : ""}`}>
           <WorkCaption item={item} modal />
         </div>
         <div ref={mediaRef} className="work-gallery-media flex flex-col gap-4 md:gap-6">
@@ -793,6 +795,9 @@ function WorkCaption({item, modal = false}: {item: ScreenshotItem; modal?: boole
       {modal && item.description ? (
         <p id="work-description" className="text-body-sm text-subdued">
           {item.description}
+          {item.footnote && (
+            <small className="mt-2 block text-[10px] leading-4 text-balance opacity-75">{item.footnote}</small>
+          )}
         </p>
       ) : null}
     </div>
@@ -811,7 +816,7 @@ function WorkDevice({
   const media = <WorkMedia item={item} sizes={sizes} eager={eager} />;
 
   if (item.type === "monitor") {
-    return <WorkMonitor hardware={item.hardware}>{media}</WorkMonitor>;
+    return <WorkMonitor hardware={item.hardware} wideBezel={item.wideBezel}>{media}</WorkMonitor>;
   }
 
   return <div className="size-full drop-shadow-md">{media}</div>;
@@ -842,7 +847,7 @@ function WorkMedia({
   if (!image) return null;
 
   const { src, width, height } = image;
-  // Both monitor covers are small lossless WebPs. Reuse the decoded carousel
+  // Monitor covers are lossless WebPs. Reuse the decoded carousel
   // image at dialog size so the opening animation never waits for a new URL.
   const monitor = item.type === "monitor";
   // A rectangular placeholder shows through the transparent phone corners.
