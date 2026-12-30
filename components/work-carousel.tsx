@@ -562,6 +562,14 @@ export function WorkCarousel({
   );
 }
 
+// Anchor captions to their first line and scale devices around their centre.
+function galleryTransform(from: DOMRect, to: DOMRect, resize: boolean) {
+  const x = from.left + from.width / 2 - to.left - to.width / 2;
+  const y = from.top - to.top + (resize ? (from.height - to.height) / 2 : 0);
+  const scale = resize ? from.width / to.width : 1;
+  return {x, y, transform: `translate(${x}px, ${y}px) scale(${scale})`};
+}
+
 function WorkGallery({
   renderer,
   item,
@@ -618,22 +626,16 @@ function WorkGallery({
       const moveFromCard = (selector: string, target: HTMLElement, resize = false) => {
         const source = card?.querySelector<HTMLElement>(selector);
         if (!source || !target.offsetWidth) return 0;
-        const from = source.getBoundingClientRect();
-        const to = target.getBoundingClientRect();
-        const x = from.left + from.width / 2 - to.left - to.width / 2;
-        // Match image centres, but anchor the caption to its first line.
-        const y = from.top - to.top + (resize ? (from.height - to.height) / 2 : 0);
+        const {x, y, transform} = galleryTransform(
+          source.getBoundingClientRect(), target.getBoundingClientRect(), resize,
+        );
         if (resize) {
           // Offsets follow the same eased progress as the image. Wait until
           // its centre is within the middle third of the panel on both axes.
           const travel = Math.max(Math.abs(x) / dialog.clientWidth, Math.abs(y) / dialog.clientHeight);
           if (travel > 0) revealAt = Math.max(revealAt, 1 - 1 / (6 * travel));
         }
-        const scale = resize ? from.width / to.width : 1;
-        animations.push(target.animate(
-          [{transform: `translate(${x}px, ${y}px) scale(${scale})`}, {transform: "none"}],
-          timing,
-        ));
+        animations.push(target.animate([{transform}, {transform: "none"}], timing));
         return y;
       };
       moveFromCard(".work-card", heroRef.current!, true);
@@ -662,6 +664,8 @@ function WorkGallery({
       animations.forEach((animation) => animation.cancel());
       // Stop any remaining gallery momentum before returning focus.
       scroller.scrollTo({top: scroller.scrollTop, behavior: "instant"});
+      delete dialog.dataset.closing;
+      scroller.style.removeProperty("overflow");
       dialog.close();
       if (card) {
         card.dataset.galleryReturn = "";
@@ -677,6 +681,51 @@ function WorkGallery({
     };
   }, [reduceMotion, sectionRef]);
 
+  async function requestClose() {
+    const dialog = dialogRef.current!;
+    if (dialog.hasAttribute("data-closing")) return;
+    const card = sectionRef.current?.querySelector("[data-gallery-source]");
+    const device = card?.querySelector(".work-card");
+    const caption = card?.querySelector("[data-work-caption]");
+    if (reduceMotion || !device || !caption) return onClose();
+
+    const subtitle = dialog.querySelector("#work-description");
+    if (subtitle) {
+      dialog.dataset.closing = "subtitle";
+      const opacity = getComputedStyle(subtitle).opacity;
+      await subtitle.animate([{opacity}, {opacity: 0}], {
+        duration: 120, easing: "ease-out", fill: "forwards",
+      }).finished;
+      if (dialog.dataset.closing !== "subtitle") return;
+    }
+
+    const hero = heroRef.current!;
+    const heading = captionRef.current!;
+    const scroller = scrollRef.current!;
+    // Capture the visible positions even if opening was interrupted or the
+    // gallery has scrolled. Removing clipping resets the scroll offset.
+    const heroStart = hero.getBoundingClientRect();
+    const headingStart = heading.getBoundingClientRect();
+    dialog.dataset.closing = "return";
+    for (const element of [scroller, hero, heading]) {
+      element.getAnimations().forEach((animation) => animation.cancel());
+    }
+    scroller.style.overflow = "visible";
+    const timing = {duration: 380, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "forwards"} as const;
+    const returnToCard = (target: HTMLElement, start: DOMRect, source: Element, resize: boolean) => {
+      const base = target.getBoundingClientRect();
+      return target.animate([
+        {transform: galleryTransform(start, base, resize).transform},
+        {transform: galleryTransform(source.getBoundingClientRect(), base, resize).transform},
+      ], timing);
+    };
+    returnToCard(hero, heroStart, device, true);
+    returnToCard(heading, headingStart, caption, false).onfinish = onClose;
+    for (const element of [panelRef.current, closeRef.current]) {
+      element?.animate([{opacity: 0}], {duration: 140, fill: "forwards"});
+    }
+  }
+
   return (
     <dialog
       ref={dialogRef}
@@ -684,10 +733,10 @@ function WorkGallery({
       aria-describedby={item.description ? "work-description" : undefined}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        requestClose();
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) requestClose();
       }}
       className={`work-gallery fixed inset-0 m-auto max-h-none w-[calc(100%-1.5rem)] overflow-visible rounded-[28px] bg-transparent text-ink backdrop:bg-white ${
         wideGallery ? "max-w-[min(1024px,100dvh)]" : "max-w-[688px]"
@@ -703,7 +752,7 @@ function WorkGallery({
         type="button"
         aria-label="Close gallery"
         className="absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-foreground text-ink shadow-sm ring-1 ring-border focus:outline-hidden focus-visible:ring-ink/25 hover:scale-105 active:scale-95 motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.22,.8,.35,1)] motion-safe:active:duration-125"
-        onClick={onClose}
+        onClick={requestClose}
       >
         <XMarkIcon className="size-5" />
       </button>
@@ -802,7 +851,7 @@ function WorkCaption({item, modal = false}: {item: ScreenshotItem; modal?: boole
 
   return (
     <div data-work-caption="" className="flex flex-col gap-2 text-center">
-      <div className={`flex flex-wrap items-baseline justify-center gap-y-1 ${modal ? "gap-x-3" : "gap-x-1.5 md:gap-x-2"}`}>
+      <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-1 md:gap-x-2">
         <Title id={modal ? "work-title" : undefined} className="text-body-md font-medium text-ink">
           {item.title}
         </Title>

@@ -496,15 +496,24 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .work-gallery[open]::backdrop {
-    animation: work-backdrop-in 160ms cubic-bezier(.22, 1, .36, 1);
-  }
+.work-gallery[data-closing="return"] .work-gallery-media {
+  visibility: hidden;
 }
 
-@keyframes work-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .work-gallery[open]::backdrop {
+    transition: opacity 160ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  @starting-style {
+    .work-gallery[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .work-gallery[data-closing="return"]::backdrop {
+    opacity: 0;
+  }
 }
 
 html[data-work-locked] {
