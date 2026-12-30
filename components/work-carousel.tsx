@@ -8,7 +8,6 @@ import {
   PHONE_ASPECT,
   type ScreenshotItem,
 } from "@/lib/screenshot-media";
-import {animate} from "motion/react";
 import Image from "next/image";
 import {
   useCallback,
@@ -225,11 +224,9 @@ export function WorkCarousel({
     : items[0]?.id;
   const [activeId, setActiveId] = useState(requestedActiveId ?? null);
   const [trackSize, setTrackSize] = useState(lastTrackSize);
-  const [gallery, setGallery] = useState<{item: ScreenshotItem; duration: number} | null>(null);
-  const zoomedItem = gallery?.item;
+  const [zoomedItem, setZoomedItem] = useState<ScreenshotItem | null>(null);
   const renderer = useDeviceRenderer(items.some((item) => item.hardware === "chatplc"));
   const sectionRef = useRef<HTMLElement>(null);
-  const cancelSelection = useRef<(() => void) | null>(null);
   const verticalRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{id: number; startX: number; startLeft: number} | null>(null);
@@ -269,20 +266,19 @@ export function WorkCarousel({
     });
   }, [cards]);
 
-  // Restore the selected snap point after resizing or closing the gallery.
+  // Restore the selected snap point after resizing.
   useLayoutEffect(() => {
     const current = containerRef.current?.querySelector<HTMLButtonElement>("[aria-current=true]");
     const index = items.findIndex((item) => item.id === current?.dataset.id);
     if (index >= 0) scrollToCard(index, "instant");
-    return () => cancelSelection.current?.();
-  }, [scrollToCard, items, zoomedItem]);
+  }, [scrollToCard, items]);
 
   useLayoutEffect(() => {
     const host = sectionRef.current?.querySelector<HTMLElement>("[data-hardware]");
     if (host && !zoomedItem) renderer?.draw(host);
   }, [renderer, zoomedItem]);
 
-  const closeZoom = useCallback(() => setGallery(null), []);
+  const closeZoom = useCallback(() => setZoomedItem(null), []);
 
   // Both axes have a native scroll range. Only mirror the active axis so
   // writing a scroll position never cancels the browser's elastic overscroll.
@@ -361,7 +357,6 @@ export function WorkCarousel({
     };
 
     const onWheel = (event: WheelEvent) => {
-      cancelSelection.current?.();
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
         restoreSnap();
@@ -407,7 +402,6 @@ export function WorkCarousel({
 
   // Touch and horizontal trackpad gestures use native scrolling directly.
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    cancelSelection.current?.();
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     dragRef.current = {
       id: event.pointerId,
@@ -435,38 +429,6 @@ export function WorkCarousel({
     delete event.currentTarget.dataset.dragging;
   };
 
-  const openProject = (index: number) => {
-    const viewport = containerRef.current;
-    if (!viewport) return;
-    cancelSelection.current?.();
-    const offset = cards[index].offset;
-    const start = viewport.scrollLeft;
-    const moving = !reduceMotion && Math.abs(start - offset) >= 1;
-    const open = () => {
-      cancelSelection.current = null;
-      delete viewport.dataset.selecting;
-      scrollToCard(index, "instant");
-      setActiveId(items[index].id);
-      setGallery({item: items[index], duration: moving ? 320 : 460});
-    };
-    if (!moving) return open();
-
-    // Bound the click-to-open delay even when the card is several slots away.
-    // Leave ordinary wheel and touch gestures to the native scroller.
-    viewport.dataset.selecting = "";
-    const selection = animate(start, offset, {
-      duration: 0.18,
-      ease: [0.25, 0.1, 0.25, 1],
-      onUpdate: (left) => { viewport.scrollLeft = left; },
-      onComplete: open,
-    });
-    cancelSelection.current = () => {
-      selection.stop();
-      cancelSelection.current = null;
-      delete viewport.dataset.selecting;
-    };
-  };
-
   if (items.length === 0) {
     return (
       <p className="site-column px-4 text-body-md text-subdued">
@@ -481,7 +443,6 @@ export function WorkCarousel({
         ref={sectionRef}
         className="flex w-full flex-col items-center"
         aria-label="Work"
-        data-gallery-open={zoomedItem ? "" : undefined}
       >
         <div
           className="work-carousel w-full"
@@ -521,6 +482,7 @@ export function WorkCarousel({
                       key={item.id}
                       type="button"
                       data-id={item.id}
+                      data-gallery-source={zoomedItem === item ? "" : undefined}
                       aria-current={activeId === item.id ? "true" : undefined}
                       aria-haspopup="dialog"
                       aria-label={item.title}
@@ -536,7 +498,6 @@ export function WorkCarousel({
                         }
                       }}
                       onKeyDown={(event) => {
-                        cancelSelection.current?.();
                         const next = event.key === "ArrowRight" ? index + 1
                           : event.key === "ArrowLeft" ? index - 1
                           : event.key === "Home" ? 0
@@ -549,7 +510,7 @@ export function WorkCarousel({
                       onBlur={(event) => {
                         delete event.currentTarget.dataset.galleryReturn;
                       }}
-                      onClick={() => openProject(index)}
+                      onClick={() => setZoomedItem(item)}
                     >
                       <div
                         className="work-card"
@@ -568,12 +529,11 @@ export function WorkCarousel({
           </div>
         </div>
       </section>
-      {gallery && (
+      {zoomedItem && (
         <WorkGallery
           renderer={renderer}
           sectionRef={sectionRef}
-          item={gallery.item}
-          duration={gallery.duration}
+          item={zoomedItem}
           onClose={closeZoom}
           reduceMotion={reduceMotion}
         />
@@ -585,14 +545,12 @@ export function WorkCarousel({
 function WorkGallery({
   renderer,
   item,
-  duration,
   onClose,
   reduceMotion,
   sectionRef,
 }: {
   renderer: DeviceRenderer;
   item: ScreenshotItem;
-  duration: number;
   onClose: () => void;
   reduceMotion: boolean;
   sectionRef: RefObject<HTMLElement | null>;
@@ -618,7 +576,7 @@ function WorkGallery({
   useLayoutEffect(() => {
     const dialog = dialogRef.current!;
     const scroller = scrollRef.current!;
-    const card = sectionRef.current?.querySelector<HTMLButtonElement>("[aria-current=true]");
+    const card = sectionRef.current?.querySelector<HTMLButtonElement>("[data-gallery-source]");
     // Save the page position before pinning the body or moving focus.
     const {scrollX, scrollY} = window;
     const root = document.documentElement;
@@ -630,18 +588,13 @@ function WorkGallery({
     // Move the image and heading independently of the growing panel.
     const animations: Animation[] = [];
     if (!reduceMotion) {
+      const duration = 460;
       const timing = {duration, easing: "cubic-bezier(.22, 1, .36, 1)"};
-      const initialScale = 0.88;
-      const panel = panelRef.current!.animate(
-        [{transform: `scale(${initialScale})`, opacity: 0}, {transform: "scale(1)", opacity: 1}],
-        timing,
-      );
-      animations.push(panel);
-      // Let the panel expand behind the button before easing it into view.
-      animations.push(closeRef.current!.animate(
-        [{transform: "scale(0.75)", opacity: 0}, {transform: "scale(1)", opacity: 1}],
-        {delay: duration * 0.32, duration: duration * 0.6, easing: "ease-out", fill: "backwards"},
-      ));
+      // Let off-centre cards travel across the panel edges while keeping
+      // the rest of the gallery below the fold clipped.
+      const overflow = {overflow: "visible", clipPath: "inset(-100vh -100vw 0)"};
+      animations.push(scroller.animate([overflow, overflow], timing));
+      let revealAt = 0.55;
       const moveFromCard = (selector: string, target: HTMLElement, resize = false) => {
         const source = card?.querySelector<HTMLElement>(selector);
         if (!source || !target.offsetWidth) return 0;
@@ -650,6 +603,12 @@ function WorkGallery({
         const x = from.left + from.width / 2 - to.left - to.width / 2;
         // Match image centres, but anchor the caption to its first line.
         const y = from.top - to.top + (resize ? (from.height - to.height) / 2 : 0);
+        if (resize) {
+          // Offsets follow the same eased progress as the image. Wait until
+          // its centre is within the middle third of the panel on both axes.
+          const travel = Math.max(Math.abs(x) / dialog.clientWidth, Math.abs(y) / dialog.clientHeight);
+          if (travel > 0) revealAt = Math.max(revealAt, 1 - 1 / (6 * travel));
+        }
         const scale = resize ? from.width / to.width : 1;
         animations.push(target.animate(
           [{transform: `translate(${x}px, ${y}px) scale(${scale})`}, {transform: "none"}],
@@ -659,21 +618,25 @@ function WorkGallery({
       };
       moveFromCard(".work-card", heroRef.current!, true);
       const headingY = moveFromCard("[data-work-caption]", captionRef.current!);
-      // On narrow screens the heading starts below the first gallery image.
-      // Keep the content below it as it moves up into the modal.
-      if (headingY > 0) {
-        animations.push(mediaRef.current!.animate(
-          [{transform: `translateY(${headingY}px)`}, {transform: "none"}],
-          timing,
-        ));
-      }
+      const reveal = (element: HTMLElement, scale: number, offset = revealAt) => {
+        animations.push(element.animate([
+          {opacity: 0, transform: `scale(${scale})`, offset: 0},
+          {opacity: 0, transform: `scale(${scale})`, offset},
+          {opacity: 1, transform: "none"},
+        ], timing));
+      };
+      reveal(panelRef.current!, 0.94);
+      const detailsAt = revealAt + (1 - revealAt) * 0.45;
+      reveal(closeRef.current!, 0.95, detailsAt);
+      // Keep additional images below the moving heading on narrow screens.
+      const mediaStart = {opacity: 0, transform: `translateY(${Math.max(0, headingY)}px)`};
+      animations.push(mediaRef.current!.animate([
+        mediaStart,
+        {opacity: 0, offset: revealAt},
+        {opacity: 1, transform: "none"},
+      ], timing));
       const description = dialog.querySelector<HTMLElement>("#work-description");
-      if (description) {
-        animations.push(description.animate(
-          [{opacity: 0}, {opacity: 1}],
-          {delay: duration * 0.4, duration: duration * 0.6, easing: "ease-out", fill: "backwards"},
-        ));
-      }
+      if (description) reveal(description, 1, detailsAt);
     }
     return () => {
       animations.forEach((animation) => animation.cancel());
@@ -692,7 +655,7 @@ function WorkGallery({
         window.scrollTo({left: scrollX, top: scrollY, behavior: "instant"});
       }
     };
-  }, [duration, reduceMotion, sectionRef]);
+  }, [reduceMotion, sectionRef]);
 
   return (
     <dialog
@@ -706,7 +669,7 @@ function WorkGallery({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`work-gallery fixed inset-0 m-auto max-h-none w-[calc(100%-1.5rem)] overflow-visible rounded-[28px] bg-transparent text-ink backdrop:bg-background/95 md:backdrop:bg-background/60 md:backdrop:backdrop-blur-lg ${
+      className={`work-gallery fixed inset-0 m-auto max-h-none w-[calc(100%-1.5rem)] overflow-visible rounded-[28px] bg-transparent text-ink backdrop:bg-white ${
         wideGallery ? "max-w-[min(1024px,100dvh)]" : "max-w-[688px]"
       } ${singleImage ? "" : "h-[90dvh]"}`}
     >
@@ -719,10 +682,10 @@ function WorkGallery({
         ref={closeRef}
         type="button"
         aria-label="Close gallery"
-        className="group absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-foreground text-ink shadow-sm ring-1 ring-border focus:outline-hidden focus-visible:ring-ink/25"
+        className="absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-foreground text-ink shadow-sm ring-1 ring-border focus:outline-hidden focus-visible:ring-ink/25 hover:scale-105 active:scale-95 motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.22,.8,.35,1)] motion-safe:active:duration-125"
         onClick={onClose}
       >
-        <XMarkIcon className="size-5 origin-center group-hover:scale-120 group-active:scale-90 motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.22,.8,.35,1)] motion-safe:group-active:duration-125" />
+        <XMarkIcon className="size-5" />
       </button>
       <div
         ref={scrollRef}
@@ -732,7 +695,7 @@ function WorkGallery({
           singleImage ? "max-h-[90dvh] pt-16 pb-4" : "h-full pt-14 pb-4 md:pb-6"
         }`}
       >
-        <div className="-mx-4 overflow-x-clip px-4 md:-mx-6 md:px-6">
+        <div className="-mx-4 px-4 md:-mx-6 md:px-6">
           <div
             ref={heroRef}
             className="mx-auto max-w-full"

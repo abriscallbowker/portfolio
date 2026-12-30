@@ -453,7 +453,6 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
 }
 
 .work-viewport[data-dragging],
-.work-viewport[data-selecting],
 .work-viewport[data-wheeling] {
   scroll-snap-type: none;
 }
@@ -476,7 +475,7 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
 }
 
 /* The gallery takes over the selected card. */
-[data-gallery-open] .work-card-slot[aria-current="true"] > * {
+.work-card-slot[data-gallery-source] > * {
   visibility: hidden;
 }
 
@@ -496,7 +495,7 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
 
 @media (prefers-reduced-motion: no-preference) {
   .work-gallery[open]::backdrop {
-    animation: work-backdrop-in 320ms ease-out;
+    animation: work-backdrop-in 160ms cubic-bezier(.22, 1, .36, 1);
   }
 }
 
