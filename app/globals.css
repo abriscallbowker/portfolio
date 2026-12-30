@@ -468,11 +468,6 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   outline: none;
 }
 
-.work-card-slot:focus-visible:not([data-gallery-return]) .work-card {
-  outline: 2px solid rgb(18 18 18 / 40%);
-  outline-offset: 5px;
-}
-
 .work-card video::-webkit-media-controls {
   display: none !important;
 }
