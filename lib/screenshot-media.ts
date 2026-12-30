@@ -3,7 +3,9 @@ import type {StaticImageData} from "next/image";
 
 export const PHONE_ASPECT = 9 / 19.5;
 
-type GalleryMedia = Extract<WritingBlock, {type: "image" | "video"}>;
+export type GalleryMedia = Extract<WritingBlock, {type: "image" | "video"}>;
+
+export type ShowcaseBrand = "Prism" | "ChatPLC";
 
 export type ScreenshotItem = {
   id: string;
@@ -14,8 +16,8 @@ export type ScreenshotItem = {
   date: {year: number; end?: number | "Present"};
   description?: string;
   footnote?: string;
-  closingLogo?: "Prism" | "ChatPLC";
-  gallery: GalleryMedia[];
+  closingLogo?: ShowcaseBrand;
+  gallery: (GalleryMedia | {type: "showcase"; brand: ShowcaseBrand})[];
   alt?: string;
 } & (
   | {image: StaticImageData; video?: string}

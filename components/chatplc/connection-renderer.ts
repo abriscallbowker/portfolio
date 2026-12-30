@@ -14,12 +14,10 @@ export async function createConnectionRenderer(canvas: HTMLCanvasElement) {
     if (child instanceof THREE.Mesh) child.castShadow = true;
   });
 
-  const camera = new THREE.PerspectiveCamera(34, 17 / 10, 0.1, 50);
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
   const start = new THREE.Vector3(6, 3.4, 9.8);
   camera.position.copy(start);
   camera.lookAt(0, 0, 0);
-  camera.zoom = 1.18;
-  camera.updateProjectionMatrix();
   const rearAngle = Math.PI - 0.1;
   const closeUp = ethernetSocket.clone().applyAxisAngle(camera.up, rearAngle)
     .addScaledVector(start, 0.5)
@@ -29,6 +27,9 @@ export async function createConnectionRenderer(canvas: HTMLCanvasElement) {
   return {
     resize(width: number, height: number) {
       if (!width || !height) return;
+      camera.aspect = width / height;
+      camera.zoom = Math.min(1.18, camera.aspect * 1.66);
+      camera.updateProjectionMatrix();
       const ratio = Math.min(window.devicePixelRatio, Math.sqrt(3_200_000 / (width * height)));
       renderer.setSize(Math.round(width * ratio), Math.round(height * ratio), false);
     },
