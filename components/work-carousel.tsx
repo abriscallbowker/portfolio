@@ -10,7 +10,7 @@ import {
   type ScreenshotItem,
 } from "@/lib/screenshot-media";
 import {snappySpring} from "@/lib/motion";
-import {motion} from "motion/react";
+import {animate, motion} from "motion/react";
 import Image from "next/image";
 import {
   useCallback,
@@ -861,26 +861,45 @@ function WorkGallery({
     const dialog = dialogRef.current!;
     if (dialog.hasAttribute("data-closing")) return;
     const scroller = scrollRef.current!;
-    if (reduceMotion || scroller.scrollTop > 0) return onClose();
+    if (reduceMotion) return onClose();
 
     const card = sectionRef.current?.querySelector("[data-gallery-source]");
     const device = card?.querySelector(".work-card");
     const caption = card?.querySelector("[data-work-caption]");
     if (!device || !caption) return onClose();
 
-    const subtitle = dialog.querySelector("#work-description");
-    const detailsFade = {duration: 120, easing: "ease-out", fill: "forwards"} as const;
+    const start = scroller.scrollTop;
+    const scrollMs = start === 0 ? 0 : Math.min(340, 140 + Math.abs(start) / 14);
+    const subtitle = dialog.querySelector<HTMLElement>("#work-description");
+    // Finish fading the details during the last 120ms of the scroll.
+    const delay = Math.max(0, scrollMs - 120);
+    const detailsFade = {delay, duration: 120, easing: "ease-out", fill: "forwards"} as const;
     const close = closeRef.current!;
     close.animate([{opacity: getComputedStyle(close).opacity}, {opacity: 0}], detailsFade);
     panelRef.current?.animate([{opacity: 0}], {
-      delay: subtitle ? detailsFade.duration / 2 : 0,
+      delay: delay + (subtitle ? detailsFade.duration / 2 : 0),
       duration: 140,
       fill: "forwards",
     });
-    if (subtitle) {
+    const subtitleFade = subtitle?.animate([
+      {opacity: getComputedStyle(subtitle).opacity}, {opacity: 0},
+    ], detailsFade);
+
+    if (scrollMs) {
+      dialog.dataset.closing = "scroll";
+      // Keep wheel and touch momentum from moving the hero during the return.
+      scroller.style.overflow = "hidden";
+      await animate(start, 0, {
+        duration: scrollMs / 1000,
+        ease: [0.4, 0, 0.2, 1],
+        onUpdate: (top) => {
+          if (dialog.dataset.closing === "scroll") scroller.scrollTop = top;
+        },
+      });
+      if (dialog.dataset.closing !== "scroll") return;
+    } else if (subtitleFade) {
       dialog.dataset.closing = "subtitle";
-      const opacity = getComputedStyle(subtitle).opacity;
-      await subtitle.animate([{opacity}, {opacity: 0}], detailsFade).finished;
+      await subtitleFade.finished;
       if (dialog.dataset.closing !== "subtitle") return;
     }
 
@@ -929,14 +948,14 @@ function WorkGallery({
       onClick={(event) => {
         if (event.target === event.currentTarget) requestClose();
       }}
-      className={`work-gallery fixed inset-0 m-auto max-h-none w-[calc(100%-1.5rem)] overflow-visible rounded-[28px] bg-transparent text-ink backdrop:bg-white ${
+      className={`work-gallery fixed inset-0 m-auto max-h-none w-[calc(100%-1.5rem)] overflow-visible rounded-[28px] bg-transparent text-ink backdrop:bg-white 2xl:rounded-none ${
         wideGallery ? "max-w-[min(1024px,100dvh)]" : "max-w-[688px]"
-      } ${singleImage ? "" : "h-[90dvh]"}`}
+      } ${singleImage ? "" : "h-[90dvh] 2xl:h-dvh"}`}
     >
       <div
         ref={panelRef}
         aria-hidden="true"
-        className="work-gallery-panel absolute inset-0 rounded-[inherit] border border-border bg-background shadow-[0_24px_80px_rgb(0_0_0/0.14),0_4px_16px_rgb(0_0_0/0.05)]"
+        className="absolute inset-0 rounded-[inherit] border border-border bg-background shadow-[0_6px_18px_rgb(0_0_0/0.12)] md:shadow-[0_24px_80px_rgb(0_0_0/0.14),0_4px_16px_rgb(0_0_0/0.05)] 2xl:border-0 2xl:shadow-none"
       />
       <button
         ref={closeRef}
@@ -945,7 +964,7 @@ function WorkGallery({
         onBlur={(event) => {
           delete event.currentTarget.dataset.initialFocus;
         }}
-        className="absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-foreground text-ink shadow-sm ring-1 ring-border focus:outline-hidden focus-visible:not-data-initial-focus:ring-ink/25 hover:scale-105 active:scale-95 motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.22,.8,.35,1)] motion-safe:active:duration-125"
+        className="absolute top-3 right-3 2xl:top-[calc(5dvh+0.75rem)] 2xl:-right-6 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-foreground text-ink shadow-sm ring-1 ring-border focus:outline-hidden focus-visible:not-data-initial-focus:ring-ink/25 hover:scale-105 active:scale-95 motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.22,.8,.35,1)] motion-safe:active:duration-125"
         onClick={requestClose}
       >
         <XMarkIcon className="size-5" />
@@ -955,7 +974,9 @@ function WorkGallery({
         tabIndex={0}
         aria-label="Project gallery"
         className={`relative overflow-x-hidden overflow-y-auto overscroll-x-none overscroll-y-contain rounded-[inherit] px-4 [scrollbar-width:none] md:px-6 ${
-          singleImage ? "max-h-[90dvh] pt-16 pb-4 md:@container md:flex md:flex-col" : "h-full pt-14 pb-4 md:pb-6"
+          singleImage
+            ? "max-h-[90dvh] pt-16 pb-4 md:@container md:flex md:flex-col 2xl:max-h-dvh 2xl:pt-[calc(5dvh+4rem)] 2xl:pb-[calc(5dvh+1rem)]"
+            : "h-full pt-14 pb-4 md:pb-6 2xl:pt-[calc(5dvh+3.5rem)] 2xl:pb-[5dvh]"
         }`}
       >
         <div className={singleImage ? "md:contents" : "-mx-4 px-4 md:-mx-6 md:px-6"}>

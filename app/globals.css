@@ -493,20 +493,6 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   visibility: hidden;
 }
 
-@supports (-webkit-hyphens: none) {
-  @media (min-width: 810px) and (pointer: coarse) {
-    .work-gallery-panel {
-      box-shadow: none;
-    }
-  }
-}
-
-@media (width < 810px) {
-  .work-gallery-panel {
-    box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
-  }
-}
-
 .work-gallery[data-closing="return"] .work-gallery-media {
   visibility: hidden;
 }
