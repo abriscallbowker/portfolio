@@ -12,8 +12,10 @@ export type ScreenshotItem = {
   title: string;
   type: "mobile" | "laptop" | "monitor";
   hardware?: "chatplc";
+  wideBezel?: boolean;
   date: {year: number; end?: number | "Present"};
   description?: string;
+  footnote?: string;
   gallery: GalleryMedia[];
   alt?: string;
 } & (
