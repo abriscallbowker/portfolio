@@ -39,6 +39,7 @@ export const work: ScreenshotItem[] = [
       {
         type: "video",
         src: "/videos/prism/smart-summary.b175ae1ec978.mp4",
+        caption: "Home Tab (Smart Summary & Agent Chat)",
         width: 2998,
         height: 1660,
         alt: "Prism’s Smart Summary proposes a rebar mix and offers to create a heat report.",
@@ -46,6 +47,7 @@ export const work: ScreenshotItem[] = [
       {
         type: "video",
         src: "/videos/prism/agent-output.31f768aac3f9.mp4",
+        caption: "Omnipresent Agent",
         width: 2998,
         height: 1660,
         alt: "Prism generates a heat report in chat and saves it to the library.",
@@ -53,6 +55,7 @@ export const work: ScreenshotItem[] = [
       {
         type: "video",
         src: "/videos/prism/team-chat.5ff9324bd1e3.mp4",
+        caption: "Team Collaboration",
         width: 2998,
         height: 1660,
         alt: "A team member asks Prism to investigate energy use in the melt shop chat.",
@@ -60,6 +63,7 @@ export const work: ScreenshotItem[] = [
       {
         type: "video",
         src: "/videos/prism/library.27de2c0bede5.mp4",
+        caption: "Organised Library",
         width: 2998,
         height: 1660,
         alt: "Browsing the Prism library and opening the sharing options for a production report.",
@@ -67,13 +71,15 @@ export const work: ScreenshotItem[] = [
       {
         type: "video",
         src: "/videos/prism/workflow.c5ffdb6a5433.mp4",
+        caption: "Custom Workflows",
         width: 2998,
         height: 1660,
         alt: "Reviewing scheduled and event-triggered workflows in Prism.",
       },
       {
         type: "video",
-        src: "/videos/prism/search.c76d0a30dc31.mp4",
+        src: "/videos/prism/search.c0370ca7e5f1.mp4",
+        caption: "Unified Search",
         width: 3002,
         height: 1660,
         alt: "Searching in Prism.",
@@ -81,6 +87,7 @@ export const work: ScreenshotItem[] = [
       {
         type: "video",
         src: "/videos/prism/settings.e8c4cd58f60d.mp4",
+        caption: "Custom Data Settings",
         width: 2998,
         height: 1660,
         alt: "Exploring data feeds and managing agent memories in Prism settings.",
@@ -148,7 +155,7 @@ export const work: ScreenshotItem[] = [
     wideBezel: true,
     date: {year: 2019},
     description: "Automated reconciliation workflow for FX trades.",
-    footnote: "visual reference, not accurate proprietary workflow",
+    footnote: "Visual reference, not accurate proprietary workflow",
     gallery: [],
     image: jpmorgan,
     alt: "Alteryx workflow matching FX trades to confirmations and routing discrepancies for review.",
