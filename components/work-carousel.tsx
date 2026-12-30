@@ -582,6 +582,10 @@ function WorkGallery({
   const closeRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const singleImage = item.gallery.length === 0;
+  const wideGallery = singleImage || item.type === "monitor";
+  const gallerySizes = wideGallery
+    ? "min(100vw - 56px, 100dvh, 976px)"
+    : "(max-width: 696px) calc(100vw - 56px), 640px";
 
   useLayoutEffect(() => {
     const host = heroRef.current?.querySelector<HTMLElement>("[data-hardware]");
@@ -681,8 +685,8 @@ function WorkGallery({
         if (event.target === event.currentTarget) onClose();
       }}
       className={`work-gallery fixed inset-0 m-auto max-h-none w-[calc(100%-1.5rem)] overflow-visible rounded-[28px] bg-transparent text-ink backdrop:bg-background/95 md:backdrop:bg-transparent md:backdrop:backdrop-blur-sm ${
-        singleImage ? "max-w-[min(1024px,100dvh)]" : "h-[90dvh] max-w-[688px]"
-      }`}
+        wideGallery ? "max-w-[min(1024px,100dvh)]" : "max-w-[688px]"
+      } ${singleImage ? "" : "h-[90dvh]"}`}
     >
       <div
         ref={panelRef}
@@ -712,33 +716,46 @@ function WorkGallery({
             className="mx-auto max-w-full"
             style={{
               aspectRatio: deviceAspect(item),
-              width: singleImage ? "100%" : `${deviceAspect(item) * 54}dvh`,
+              width: wideGallery ? "100%" : `${deviceAspect(item) * 54}dvh`,
             }}
           >
-            <WorkDevice item={item} inGallery />
+            <WorkDevice item={item} sizes={wideGallery ? gallerySizes : undefined} />
           </div>
         </div>
         <div ref={captionRef} className="my-6">
           <WorkCaption item={item} titleId="work-title" descriptionId="work-description" />
         </div>
         <div className="work-gallery-media flex flex-col gap-4 md:gap-6">
-          {item.gallery.map((media) => (
-            <div
-              key={media.type === "image" ? media.src.src : media.src}
-              className="overflow-hidden rounded-[20px] bg-foreground md:rounded-[18px]"
-            >
-              {media.type === "image" ? (
-                <Image
-                  src={media.src}
-                  alt={media.alt ?? item.title}
-                  sizes="(max-width: 696px) calc(100vw - 56px), 640px"
-                  className="block h-auto w-full"
-                />
-              ) : (
-                <WritingVideo {...media} />
-              )}
-            </div>
-          ))}
+          {item.gallery.map((media) => {
+            const content = media.type === "image" ? (
+              <Image
+                src={media.src}
+                alt={media.alt ?? item.title}
+                sizes={gallerySizes}
+                className="block h-auto w-full"
+              />
+            ) : (
+              <WritingVideo {...media} />
+            );
+
+            return (
+              <div
+                key={media.type === "image" ? media.src.src : media.src}
+                className="overflow-hidden rounded-[20px] bg-foreground md:rounded-[18px]"
+              >
+                {item.type === "monitor" ? (
+                  <div className="relative aspect-[17/10] bg-inset">
+                    <div
+                      className="absolute top-[7%] left-[6%] w-full"
+                      style={{aspectRatio: MONITOR_ASPECT}}
+                    >
+                      <WorkMonitor>{content}</WorkMonitor>
+                    </div>
+                  </div>
+                ) : content}
+              </div>
+            );
+          })}
         </div>
       </div>
     </dialog>
@@ -779,16 +796,13 @@ function WorkCaption({
 
 function WorkDevice({
   item,
-  inGallery = false,
+  sizes = imageSizes(item),
   eager = false,
 }: {
   item: ScreenshotItem;
-  inGallery?: boolean;
+  sizes?: string;
   eager?: boolean;
 }) {
-  const sizes = inGallery && !item.gallery.length
-    ? "min(100vw - 56px, 100dvh, 976px)"
-    : imageSizes(item);
   const media = <WorkMedia item={item} sizes={sizes} eager={eager} />;
 
   if (item.type === "monitor") {

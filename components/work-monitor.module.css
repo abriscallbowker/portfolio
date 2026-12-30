@@ -57,9 +57,14 @@
     0 1.4cqw 2.6cqw -0.6cqw rgb(0 0 0 / 18%);
 }
 
-.bezel img {
+.bezel img,
+.bezel video {
   height: auto;
   border-radius: 0.65cqw;
+}
+
+:global(.work-gallery-media) .bezel :is(img, video) {
+  border-bottom-left-radius: 0;
 }
 
 .hardware {

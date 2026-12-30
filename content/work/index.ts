@@ -1,5 +1,11 @@
 import type {ScreenshotItem} from "@/lib/screenshot-media";
 import prism from "./prism.webp";
+import prismSummary from "./prism-summary.webp";
+import prismChat from "./prism-chat.webp";
+import prismTeam from "./prism-team.webp";
+import prismLibrary from "./prism-library.webp";
+import prismWorkflow from "./prism-workflow.webp";
+import prismDataFeeds from "./prism-data-feeds.webp";
 import chatplc from "./chatplc.webp";
 import caura from "./caura.png";
 
@@ -30,7 +36,45 @@ export const work: ScreenshotItem[] = [
     type: "monitor",
     date: {year: 2026, end: "Present"},
     description: "The agentic platform for physical industries.",
-    gallery: [],
+    gallery: [
+      {
+        type: "image",
+        src: prismSummary,
+        alt: "Prism’s Smart Summary in dark mode with a proposed rebar mix and heat report.",
+      },
+      {
+        type: "image",
+        src: prismChat,
+        alt: "A chat with Prism showing when the spray flow dropped below the alert threshold and recovered.",
+      },
+      {
+        type: "image",
+        src: prismTeam,
+        alt: "The melt shop team discusses energy use and records a ladle delay in the shift log.",
+      },
+      {
+        type: "image",
+        src: prismLibrary,
+        alt: "Prism’s library of reports, charts and photos with the production report sharing menu open.",
+      },
+      {
+        type: "image",
+        src: prismWorkflow,
+        alt: "A workflow that reads the heat schedule every morning and posts the daily charge plan in Prism chat.",
+      },
+      {
+        type: "video",
+        src: "/videos/prism/search.c76d0a30dc31.mp4",
+        width: 3002,
+        height: 1660,
+        alt: "Searching in Prism.",
+      },
+      {
+        type: "image",
+        src: prismDataFeeds,
+        alt: "Data feed settings showing event quality and connections to databases, business systems and equipment.",
+      },
+    ],
     image: prism,
     alt: "Prism’s Smart Summary showing a proposed rebar mix and a prompt to create a heat report.",
   },
