@@ -1,4 +1,4 @@
-# Alex Bowker’s portfolio
+# Alex Briscall Bowker’s portfolio
 
 The source for [alexbowker.com](https://alexbowker.com). The site uses Next.js and stores its content, images, videos and fonts in this repository. No CMS account or environment variables are needed.
 

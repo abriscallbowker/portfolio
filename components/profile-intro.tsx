@@ -53,7 +53,7 @@ export function ProfileIntro({showTabs = false}: {showTabs?: boolean}) {
           >
             <Image
               src={site.profileImage}
-              alt={site.fullName}
+              alt={site.name}
               width={56}
               height={56}
               className="size-14 rounded-full object-cover"

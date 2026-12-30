@@ -329,7 +329,7 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
 }
 
 .greeting {
-  display: inline-flex;
+  display: inline-block;
   overflow: hidden;
 }
 
@@ -342,7 +342,7 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
 }
 
 /* Separate flex items lose Inter's r–period kerning in “Bowker.” */
-.greeting__character:last-child {
+.greeting > :last-child .greeting__character:last-child {
   margin-inline-start: -0.0625em;
 }
 

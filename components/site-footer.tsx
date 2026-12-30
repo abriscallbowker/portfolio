@@ -235,7 +235,7 @@ function ArticleFooter() {
           revealed ? linkTween : { duration: 0.12, ease: linkTween.ease }
         }
       >
-        {site.fullName} © {new Date().getFullYear()}
+        {site.name} © {new Date().getFullYear()}
       </motion.p>
     </footer>
   );

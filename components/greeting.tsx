@@ -1,10 +1,11 @@
 "use client";
 
 import {useGreetingReveal} from "@/components/greeting-reveal";
+import {site} from "@/lib/site";
 import {useReducedMotion} from "motion/react";
 import {useEffect, useState, useSyncExternalStore} from "react";
 
-const NAME = "I'm Alex Bowker.";
+const NAME = `I'm ${site.name}.`;
 
 export const greetingReveal = {
   stagger: 0.035,
@@ -59,16 +60,20 @@ export function Greeting() {
     <p className="min-h-6 text-body-md text-ink">
       {reveal ? (
         <span className="greeting" aria-label={line}>
-          {line.split("").map((character, index) => (
-            <span
-              className="greeting__character"
-              aria-hidden="true"
-              key={`${character}-${index}`}
-              style={{
-                animationDelay: `${index * greetingReveal.stagger}s`,
-              }}
-            >
-              {character === " " ? "\u00A0" : character}
+          {Array.from(line.matchAll(/\S+/g), ({0: word, index: start}) => (
+            <span key={start} aria-hidden="true">
+              {start > 0 && " "}
+              <span className="inline-flex">
+                {word.split("").map((character, index) => (
+                  <span
+                    className="greeting__character"
+                    key={index}
+                    style={{animationDelay: `${(start + index) * greetingReveal.stagger}s`}}
+                  >
+                    {character}
+                  </span>
+                ))}
+              </span>
             </span>
           ))}
         </span>
