@@ -855,18 +855,18 @@ function WorkGallery({
     if (!device || !caption) return onClose();
 
     const subtitle = dialog.querySelector("#work-description");
-    const subtitleDuration = 120;
+    const detailsFade = {duration: 120, easing: "ease-out", fill: "forwards"} as const;
+    const close = closeRef.current!;
+    close.animate([{opacity: getComputedStyle(close).opacity}, {opacity: 0}], detailsFade);
     panelRef.current?.animate([{opacity: 0}], {
-      delay: subtitle ? subtitleDuration / 2 : 0,
+      delay: subtitle ? detailsFade.duration / 2 : 0,
       duration: 140,
       fill: "forwards",
     });
     if (subtitle) {
       dialog.dataset.closing = "subtitle";
       const opacity = getComputedStyle(subtitle).opacity;
-      await subtitle.animate([{opacity}, {opacity: 0}], {
-        duration: subtitleDuration, easing: "ease-out", fill: "forwards",
-      }).finished;
+      await subtitle.animate([{opacity}, {opacity: 0}], detailsFade).finished;
       if (dialog.dataset.closing !== "subtitle") return;
     }
 
@@ -890,7 +890,6 @@ function WorkGallery({
     };
     returnToCard(hero, heroStart, device, true);
     returnToCard(heading, headingStart, caption, false).onfinish = onClose;
-    closeRef.current?.animate([{opacity: 0}], {duration: 140, fill: "forwards"});
   }
 
   return (
