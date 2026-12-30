@@ -369,7 +369,8 @@ export function WorkCarousel({
       // A fresh horizontal swipe belongs to the native viewport. During a
       // vertical gesture or its snap, the browser may still target the outer
       // scroller, so take over both axes until the wheel goes idle.
-      if (horizontal && !wheelMode && restoreTimer === undefined) {
+      const path = event.composedPath();
+      if (horizontal && !wheelMode && restoreTimer === undefined && path.includes(viewport)) {
         lastHorizontal = event.timeStamp;
         return;
       }
@@ -380,15 +381,22 @@ export function WorkCarousel({
         start = left;
         wheelMode = event.timeStamp - lastHorizontal < WHEEL_IDLE_MS ? "direct" : "vertical";
       }
-      if (horizontal || !event.composedPath().includes(vertical)) wheelMode = "direct";
+      if (horizontal || !path.includes(vertical)) wheelMode = "direct";
 
       const delta = horizontal ? event.deltaX : event.deltaY;
       const outward = delta < 0 ? left === 0 : left === horizontalEnd;
       if (!outward) viewport.dataset.wheeling = "";
       scheduleSettle();
-      if (wheelMode === "vertical" || outward) return;
+      if (wheelMode === "vertical") return;
 
+      // Allow native bounce after an axis change. Keep direct mode for the
+      // reversal in case the browser is still latched to the previous axis.
+      if (outward && !horizontal && path.includes(vertical)) {
+        onHorizontalScroll();
+        return;
+      }
       if (event.cancelable) event.preventDefault();
+      if (outward) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
       const next = inRange(left + delta * unit + remainder, horizontalEnd);
       viewport.scrollLeft = next;
