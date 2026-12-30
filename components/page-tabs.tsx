@@ -10,6 +10,7 @@ export const tabs = [
   {href: "/", label: "Work"},
   {href: "/writing", label: "Writing"},
   {href: "/contact", label: "Contact"},
+  {href: "/about", label: "About"},
 ] as const;
 
 export function isTabPath(pathname: string) {
