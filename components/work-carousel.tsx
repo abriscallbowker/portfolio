@@ -280,14 +280,16 @@ export function WorkCarousel({
 
   const closeZoom = useCallback(() => setZoomedItem(null), []);
 
-  // Use the horizontal position for all desktop wheel input. The rotated
-  // scroller provides native elastic overscroll at the ends of the track.
+  // Let the first axis scroll natively so a single swipe can travel into
+  // elastic overscroll. Mirror only the in-range distance to the other axis.
   useEffect(() => {
     const viewport = containerRef.current;
     const vertical = verticalRef.current;
     if (!desktop || zoomedItem || !viewport || !vertical || cards.length < 2) return;
     const horizontalEnd = viewport.scrollWidth - viewport.clientWidth;
     const verticalEnd = vertical.scrollHeight - vertical.clientHeight;
+    let nativeVertical = false;
+    let lastHorizontal = -Infinity;
     let remainder = 0;
     let timer: number | undefined;
     let restoreTimer: number | undefined;
@@ -297,6 +299,7 @@ export function WorkCarousel({
       window.clearTimeout(timer);
       window.clearTimeout(restoreTimer);
       timer = undefined;
+      nativeVertical = false;
       remainder = 0;
       delete viewport.dataset.wheeling;
     };
@@ -307,6 +310,7 @@ export function WorkCarousel({
         return;
       }
       timer = undefined;
+      nativeVertical = false;
       remainder = 0;
       const position = viewport.scrollLeft;
       const distance = position - start;
@@ -338,7 +342,16 @@ export function WorkCarousel({
     // distance in scrollTop/scrollLeft, which belongs to the gesture alone.
     const inRange = (position: number, end: number) => Math.min(end, Math.max(0, position));
 
+    const onVerticalScroll = () => {
+      if (!nativeVertical) return;
+      const top = vertical.scrollTop;
+      const left = top >= verticalEnd ? horizontalEnd : Math.max(0, top);
+      if (inRange(viewport.scrollLeft, horizontalEnd) !== left) viewport.scrollLeft = left;
+      scheduleSettle();
+    };
+
     const onHorizontalScroll = () => {
+      if (nativeVertical) return onVerticalScroll();
       const left = viewport.scrollLeft;
       const top = left >= horizontalEnd ? verticalEnd : Math.max(0, left);
       // A late snap event at the same edge must not reset a native bounce.
@@ -349,40 +362,41 @@ export function WorkCarousel({
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (!event.deltaX && !event.deltaY) return;
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+        lastHorizontal = event.timeStamp;
         restoreSnap();
         return;
       }
 
       const left = inRange(viewport.scrollLeft, horizontalEnd);
-      const outward = event.deltaY < 0 ? left === 0 : left === horizontalEnd;
-      if (outward) {
-        // Leave the native spring alone, including during a change of axis.
-        onHorizontalScroll();
-        return;
-      }
-
-      // The browser can keep a wheel gesture latched to its first target.
-      // Route vertical input directly, regardless of where it started.
-      if (event.cancelable) event.preventDefault();
       if (timer === undefined) {
         window.clearTimeout(restoreTimer);
         start = left;
-        viewport.dataset.wheeling = "";
+        // A quick axis change can leave the browser latched to the horizontal
+        // viewport. Forward that gesture and input over controls directly.
+        nativeVertical = event.timeStamp - lastHorizontal >= WHEEL_IDLE_MS;
       }
+      if (!event.composedPath().includes(vertical)) nativeVertical = false;
+      const outward = event.deltaY < 0 ? left === 0 : left === horizontalEnd;
+      if (!outward) viewport.dataset.wheeling = "";
+      scheduleSettle();
+      if (nativeVertical || outward) return;
+
+      if (event.cancelable) event.preventDefault();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
       const next = inRange(left + event.deltaY * unit + remainder, horizontalEnd);
       viewport.scrollLeft = next;
       // Some browsers round scrollLeft to whole pixels on every write.
       remainder = next - viewport.scrollLeft;
-      scheduleSettle();
     };
 
     onHorizontalScroll();
+    vertical.addEventListener("scroll", onVerticalScroll);
     viewport.addEventListener("scroll", onHorizontalScroll);
     window.addEventListener("wheel", onWheel, {capture: true, passive: false});
     viewport.addEventListener("pointerdown", restoreSnap);
     viewport.addEventListener("scrollend", onScrollEnd);
     return () => {
+      vertical.removeEventListener("scroll", onVerticalScroll);
       viewport.removeEventListener("scroll", onHorizontalScroll);
       window.removeEventListener("wheel", onWheel, true);
       viewport.removeEventListener("pointerdown", restoreSnap);
