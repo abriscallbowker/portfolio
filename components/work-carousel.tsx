@@ -6,6 +6,7 @@ import {XMarkIcon} from "@heroicons/react/24/outline";
 import {useMediaQuery, usePrefersReducedMotion} from "@/lib/use-media-query";
 import {
   PHONE_ASPECT,
+  type GalleryMedia,
   type ScreenshotItem,
 } from "@/lib/screenshot-media";
 import Image from "next/image";
@@ -21,6 +22,7 @@ import {
   type RefObject,
 } from "react";
 import {MONITOR_ASPECT, WorkMonitor} from "./work-monitor";
+import WorkShowcase from "./work-showcase";
 import {WorkLogo} from "./work-logo";
 import type {DeviceRenderer} from "./chatplc/renderer";
 
@@ -785,7 +787,9 @@ function WorkGallery({
           <WorkCaption item={item} modal />
         </div>
         <div ref={mediaRef} className="work-gallery-media flex flex-col gap-4 md:gap-6">
-          {item.gallery.map((media, index) => (
+          {item.gallery.map((media, index) => media.type === "showcase" ? (
+            <WorkShowcase key={media.brand} brand={media.brand} />
+          ) : (
             <WorkGalleryItem
               key={media.type === "image" ? media.src.src : media.src}
               item={item}
@@ -808,7 +812,7 @@ function WorkGalleryItem({
   first,
 }: {
   item: ScreenshotItem;
-  media: ScreenshotItem["gallery"][number];
+  media: GalleryMedia;
   sizes: string;
   first: boolean;
 }) {
@@ -828,7 +832,7 @@ function WorkGalleryItem({
       className="block h-auto w-full"
     />
   ) : (
-    <WritingVideo {...media} loop={item.title !== "Prism" && item.title !== "ChatPLC"} />
+    <WritingVideo {...media} />
   );
 
   const frame = item.type === "monitor" ? (

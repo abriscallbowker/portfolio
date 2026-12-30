@@ -1,0 +1,132 @@
+.showcase {
+  container: showcase / inline-size;
+  overflow: clip;
+  border: 1px solid rgb(13 33 38 / 10%);
+  border-radius: 20px;
+  background: #efefed;
+}
+
+.tabs {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 5px;
+}
+
+.tabs button {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 48px;
+  padding: 6px;
+  border-radius: 11px;
+  background-color: transparent;
+  color: #4f5b5f;
+  font-size: clamp(14px, 1.8cqi, 18px);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
+}
+
+.tabs button:is(:hover, [aria-selected="true"]) {
+  color: #111;
+}
+.tabs button[aria-selected="true"] {
+  background-color: #fff;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 10%),
+    inset 0 0 0 1px rgb(13 33 38 / 10%);
+}
+
+.progress {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(13 33 38 / 3.5%);
+  transform-origin: left;
+  animation: fill-tab 6s linear forwards;
+}
+
+.showcase:is([data-paused="true"], :has(:focus-visible)) .progress {
+  animation-play-state: paused;
+}
+
+@keyframes fill-tab {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.panel {
+  position: relative;
+  width: 100%;
+  background: #e7e7e5;
+  font-feature-settings: normal;
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+  border-top: 1px solid rgb(13 33 38 / 10%);
+}
+
+.panel:focus-visible {
+  outline-offset: -3px;
+}
+.viewport {
+  --mockup-bleed: clamp(4px, 1cqi, 12px);
+  position: absolute;
+  inset: clamp(16px, 4cqi, 52px) calc(-1 * var(--mockup-bleed))
+    calc(-1 * var(--mockup-bleed)) clamp(18px, 5cqi, 64px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabs {
+    scroll-behavior: smooth;
+  }
+  .tabs button {
+    transition:
+      background-color 200ms ease,
+      box-shadow 200ms ease,
+      color 200ms ease;
+  }
+  .tabs button[aria-selected="true"] {
+    animation: showcase-tab-enter 200ms ease-out;
+  }
+}
+
+@keyframes showcase-tab-enter {
+  from {
+    transform: scale(0.96);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@container showcase (max-width: 700px) {
+  .tabs {
+    grid-auto-columns: max-content;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .tabs button {
+    min-height: 40px;
+    padding: 4px 16px;
+    white-space: nowrap;
+  }
+  .panel {
+    height: min(80cqi, 450px);
+  }
+  .viewport[data-brand="ChatPLC"] {
+    inset: 16px auto auto 18px;
+    height: calc(100% - 16px + var(--mockup-bleed) + 2px);
+    aspect-ratio: 16 / 9;
+  }
+}
+@container showcase (max-width: 520px) {
+  .tabs button {
+    font-size: 13px;
+  }
+}
