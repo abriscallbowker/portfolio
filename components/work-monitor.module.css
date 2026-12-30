@@ -2,46 +2,118 @@
   position: relative;
   height: 100%;
   container-type: inline-size;
+  --view: var(--projection, perspective(185cqw));
+  --base-width: 31cqw;
+  --base-depth: 16cqw;
 }
 
-.stand {
+:global(.work-card) .monitor {
+  pointer-events: none;
+}
+
+:global(.work-card) :is(.screen, .hardware, .post, .surface, .face) {
+  pointer-events: auto;
+}
+
+/* Project each face from the monitor centre. Nested preserve-3d layers
+   can get flattened or clipped inside the rotated native scroller. */
+.base {
+  --placement: var(--view) translate3d(calc(-0.5 * var(--base-width)), 34.6cqw, 3cqw);
+}
+
+.post,
+.face,
+.surface,
+.base::before,
+.base::after {
   position: absolute;
-  bottom: 0.7%;
-  left: 34.5%;
-  width: 31%;
-  height: 26%;
-  filter: drop-shadow(0 0.55cqw 0.55cqw #0002);
+  top: 50%;
+  left: 50%;
+  transform-origin: top left;
 }
 
-.stand::before,
-.stand::after {
+.post {
+  --width: 14.26cqw;
+  width: var(--width);
+  height: 15cqw;
+  transform: var(--view) translate3d(calc(-0.5 * var(--width)), 19cqw, -5cqw);
+  background: linear-gradient(175deg, #535458 18%, #c3c4c6 60%, #e5e6e7 94%);
+  box-shadow: calc(-2.2cqw * tan(var(--turn, 0rad))) 0 #909093;
+}
+
+.face {
+  width: var(--base-width);
+  height: 1.2cqw;
+  transform: var(--placement);
+  background: linear-gradient(95deg, #939497, #dadbdd 8%, #939497);
+}
+
+.surface {
+  width: var(--base-width);
+  height: var(--base-depth);
+  transform: var(--placement) rotateX(-95deg);
+  background: linear-gradient(#f4f4f5, #b8b9ba);
+  box-shadow: 0 0 2cqw #0003;
+}
+
+.base::before,
+.base::after {
+  content: "";
+  z-index: -1;
+  width: var(--base-depth);
+  height: 1.2cqw;
+  background: #818285;
+  transform: var(--placement) rotateX(-5deg) rotateY(90deg);
+}
+
+.base::after {
+  transform: var(--placement) translateX(var(--base-width)) rotateX(-5deg) rotateY(90deg);
+}
+
+.classic {
+  --base-width: 40.3cqw;
+}
+
+.classic .face {
+  background: linear-gradient(95deg, #131314, #323235 8%, #101011);
+}
+
+.classic .base::before,
+.classic .base::after {
+  background: #121213;
+}
+
+.classic .surface {
+  background: linear-gradient(#464649, #171719);
+}
+
+.classic .post {
+  --width: 10.54cqw;
+  background: linear-gradient(175deg, #080809 25%, #202023 60%, #353538 93%, #181819);
+  box-shadow: calc(-2.2cqw * tan(var(--turn, 0rad))) 0 #131314;
+}
+
+.screen {
+  position: relative;
+  transform-origin: center 36.364cqw;
+  transform: var(--projection);
+}
+
+/* Keep the back plate and glass on the same projected plane so their
+   rounded edges stay joined, including at fractional zoom levels. */
+:global(.work-card) .screen::before {
   content: "";
   position: absolute;
+  inset: 0;
+  border-radius: 1.65cqw;
+  background: linear-gradient(#c0c1c3, #939497 55%, #76777b);
+  transform: translateX(calc(-1.9cqw * tan(var(--turn, 0rad))));
 }
 
-.stand::before {
-  inset: 78% 0 0;
-  clip-path: polygon(5% 0, 95% 0, 100% 69%, 100% 100%, 0 100%, 0 69%);
-  background:
-    linear-gradient(#b8b9ba, #f4f4f5) top / 100% 70% no-repeat,
-    linear-gradient(95deg, #939497, #dadbdd 8%, #939497);
-}
-
-.stand::after {
-  inset: 0 27% 11%;
-  background: linear-gradient(175deg, #535458 18%, #c3c4c6 60%, #e5e6e7 94%);
-}
-
-.classic .stand::before {
-  inset-inline: -15%;
-  background:
-    linear-gradient(#171719, #464649) top / 100% 70% no-repeat,
-    linear-gradient(95deg, #131314, #323235 8%, #101011);
-}
-
-.classic .stand::after {
-  inset-inline: 33%;
-  background: linear-gradient(175deg, #080809 25%, #202023 60%, #353538 93%, #181819);
+:global(.work-card) .classic .screen::before {
+  border-radius: 0.85cqw;
+  background: linear-gradient(#29292a, #0c0c0d);
+  transform: translateX(calc(-3cqw * tan(var(--turn, 0rad))));
 }
 
 .bezel {
@@ -106,20 +178,34 @@
 
 .hardware {
   position: absolute;
-  left: 66%;
-  bottom: -5.5%;
+  left: 50%;
+  top: 50%;
+  transform-origin: top left;
+  --position: var(--view) translate3d(32cqw, 14cqw, 18cqw);
+  transform: var(--position) translate(-50%, -50%);
   width: 38%;
   aspect-ratio: 3 / 4;
-  background: url("../content/work/chatplc-device.webp") center / contain no-repeat;
   filter: drop-shadow(0 0.6cqw 0.55cqw rgb(0 0 0 / 6%));
+}
+
+/* Give the poster a side panel during loading or if WebGL is unavailable. */
+.hardware::before {
+  content: "";
+  position: absolute;
+  inset-block: 7%;
+  left: 50%;
+  width: calc(13.5cqw + 24cqw * abs(tan(var(--turn, 0rad))));
+  transform: translateX(-50%);
+  border-radius: 0.65cqw;
+  background: linear-gradient(#d4d3d1, #918f8d 3%, #bdbcb9 4%, #a09f9d 96%, #777674 97%, #b4b3b1);
 }
 
 .hardware::after {
   content: "";
   position: absolute;
-  inset: 89% 6% 0;
-  z-index: -1;
-  background: radial-gradient(ellipse, rgb(0 0 0 / 10%), transparent 70%);
+  inset: 0;
+  background: url("../content/work/chatplc-device.webp") center / contain no-repeat;
+  transform: translateX(calc(12cqw * tan(var(--turn, 0rad))));
 }
 
 .classic .bezel {
@@ -152,7 +238,13 @@
 }
 
 .hardware:has(canvas:not([hidden])) {
-  background-image: none;
+  /* Only the model turns. Keep the canvas facing the viewer. */
+  transform: var(--position) rotateY(calc(-1 * var(--turn, 0rad))) translate(-50%, -50%);
+}
+
+.hardware:has(canvas:not([hidden]))::before,
+.hardware:has(canvas:not([hidden]))::after {
+  content: none;
 }
 
 .hardware canvas {

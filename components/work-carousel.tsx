@@ -8,6 +8,8 @@ import {
   PHONE_ASPECT,
   type ScreenshotItem,
 } from "@/lib/screenshot-media";
+import {snappySpring} from "@/lib/motion";
+import {motion} from "motion/react";
 import Image from "next/image";
 import {
   useCallback,
@@ -28,9 +30,15 @@ const MD_QUERY = "(min-width: 810px)";
 const DRAG_CLICK_THRESHOLD = 8;
 const WHEEL_IDLE_MS = 100;
 const LAPTOP_ASPECT = 16 / 10;
+const SLOT_ANGLE = (18 * Math.PI) / 180;
+const MAX_ANGLE = (60 * Math.PI) / 180;
+const PERSPECTIVE = 1000;
+// Scroll positions and the track's end padding can round independently.
+const SNAP_TOLERANCE = 1.5;
 const CHATPLC_SCALE = 0.9;
 const PHONE_SLOT_SCALE = 0.85;
 const PHONE_SCALE = 0.64;
+const MIN_SLOT_WIDTH = 132;
 const TRACK_PADDING = 56;
 const CAPTION_HEIGHT = 56;
 const MIN_CARD_HEIGHT = 140;
@@ -41,7 +49,6 @@ type LayoutOpts = {
   md: boolean;
   maxHeight: number;
   containerWidth: number;
-  startInset: number;
 };
 
 type CardSize = {
@@ -91,19 +98,19 @@ function itemSize(item: ScreenshotItem, opts: LayoutOpts): CardSize {
   const scale = item.type === "mobile" ? PHONE_SLOT_SCALE
     : item.hardware === "chatplc" ? CHATPLC_SCALE : 1;
   const height = Math.min(heightCap, widthCap / aspect) * scale;
-  // Leave room for neighbouring phone captions without resizing the devices.
+  // Keep enough space to select neighbouring phones without resizing them.
   if (item.type === "mobile") {
-    return {width: Math.max(132, height * aspect), height: height * PHONE_SCALE};
+    return {width: Math.max(MIN_SLOT_WIDTH, height * aspect), height: height * PHONE_SCALE};
   }
   return {width: height * aspect, height};
 }
 
 function layoutCards(items: ScreenshotItem[], gap: number, opts: LayoutOpts) {
-  // The first project starts at the tabs. Later projects snap to the centre.
-  let cursor = opts.startInset;
+  let cursor = 0;
   return items.map((item, index) => {
     const size = itemSize(item, opts);
-    const offset = index === 0 ? 0 : cursor + (size.width - opts.containerWidth) / 2;
+    if (index === 0) cursor = -size.width / 2;
+    const offset = cursor + size.width / 2;
     cursor += size.width + gap;
     return {...size, offset};
   });
@@ -115,12 +122,56 @@ function closestCard(cards: {offset: number}[], position: number) {
   0);
 }
 
+function projectCard(width: number, dx: number, radius: number) {
+  const angle = Math.abs(dx) <= SNAP_TOLERANCE ? 0 : Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, dx / radius));
+  const cosine = Math.cos(angle);
+  const scale = 0.45 + 0.55 * cosine;
+  // Continue along the tangent once the screen reaches its viewing limit.
+  const beyond = Math.max(0, Math.abs(dx) - radius * MAX_ANGLE);
+  const depth = (radius * (cosine - 1) - beyond * Math.sin(MAX_ANGLE)) * 0.9;
+
+  // Project both edges through the same perspective as the device.
+  const edge = (x: number) => {
+    const z = depth - x * Math.sin(angle);
+    return x * cosine / (1 - z / PERSPECTIVE);
+  };
+  const half = width * scale / 2;
+  return {
+    left: Math.min(-MIN_SLOT_WIDTH / 2, edge(-half)),
+    right: Math.max(MIN_SLOT_WIDTH / 2, edge(half)),
+    angle,
+    transform: `perspective(${PERSPECTIVE}px) translateZ(${depth}px) rotateY(${angle}rad) scale3d(${scale}, ${scale}, ${scale})`,
+  };
+}
+
+function projectTrack(cards: ReturnType<typeof layoutCards>, position: number, radius: number) {
+  const origin = Math.max(0, Math.min(position, cards[cards.length - 1].offset));
+  const end = cards.findIndex((card) => card.offset >= origin);
+  const start = Math.max(0, end - 1);
+  const span = cards[end].offset - cards[start].offset;
+  const t = span > 0 ? (origin - cards[start].offset) / span : 0;
+  let shift = 0;
+  const projections = cards.map(({width, offset}) => {
+    const {left, right, angle, transform} = projectCard(width, offset - origin, radius);
+    // Close up the space lost to perspective, preserving the original gaps.
+    shift -= width / 2 + left;
+    const correction = shift;
+    shift += right - width / 2;
+    return {correction, angle, transform};
+  });
+
+  // Interpolate the correction between neighbouring snap points so the
+  // active card stays in place while the rest of the arc moves around it.
+  const anchor = projections[start].correction * (1 - t) + projections[end].correction * t;
+  return projections.map(({correction, angle, transform}) => ({x: correction - anchor, angle, transform}));
+}
+
 // Remember the last desktop card height across remounts so Writing →
 // Work doesn't paint one frame at idealHeight (440) then shrink.
 let lastMdCardHeight: number | null = null;
 // Same idea for wide devices on mobile, whose width (and therefore height)
 // depends on a measured container width that is 0 on the first paint.
-let lastTrackSize = {containerWidth: 0, startInset: 16};
+let lastTrackWidth = 0;
 
 function useCarouselBudget(
   md: boolean,
@@ -223,7 +274,7 @@ export function WorkCarousel({
     ? initialActiveId
     : items[0]?.id;
   const [activeId, setActiveId] = useState(requestedActiveId ?? null);
-  const [trackSize, setTrackSize] = useState(lastTrackSize);
+  const [containerWidth, setContainerWidth] = useState(lastTrackWidth);
   const [zoomedItem, setZoomedItem] = useState<ScreenshotItem | null>(null);
   const renderer = useDeviceRenderer(items.some((item) => item.hardware === "chatplc"));
   const sectionRef = useRef<HTMLElement>(null);
@@ -234,27 +285,21 @@ export function WorkCarousel({
   const maxCardHeight = useCarouselBudget(md, items.length > 0 && !zoomedItem, sectionRef);
   const gap = cardGap(md);
   const cards = useMemo(
-    () => layoutCards(items, gap, {md, maxHeight: maxCardHeight, ...trackSize}),
-    [trackSize, gap, items, maxCardHeight, md],
+    () => layoutCards(items, gap, {md, maxHeight: maxCardHeight, containerWidth}),
+    [containerWidth, gap, items, maxCardHeight, md],
   );
 
   useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
-    const tabs = document.querySelector("[data-carousel-anchor]");
     const update = () => {
-      const containerWidth = el.clientWidth;
-      const startInset = tabs ? tabs.getBoundingClientRect().left - el.getBoundingClientRect().left : 16;
-      const next = {containerWidth, startInset};
-      lastTrackSize = next;
-      setTrackSize((prev) => prev.containerWidth === containerWidth && prev.startInset === startInset
-        ? prev : next);
+      lastTrackWidth = el.clientWidth;
+      setContainerWidth(lastTrackWidth);
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
-    if (tabs) observer.observe(tabs);
     return () => observer.disconnect();
   }, []);
 
@@ -274,9 +319,38 @@ export function WorkCarousel({
   }, [scrollToCard, items]);
 
   useLayoutEffect(() => {
-    const host = sectionRef.current?.querySelector<HTMLElement>("[data-hardware]");
-    if (host && !zoomedItem) renderer?.draw(host);
-  }, [renderer, zoomedItem]);
+    const viewport = containerRef.current;
+    if (!viewport) return;
+    const hardware = viewport.querySelector<HTMLElement>("[data-hardware]");
+    if (reduceMotion || cards.length < 2) {
+      if (hardware && !zoomedItem) renderer?.draw(hardware);
+      return;
+    }
+
+    const frames = viewport.querySelectorAll<HTMLElement>(".work-card-frame");
+    const devices = viewport.querySelectorAll<HTMLElement>(".work-card > *");
+    const hardwareIndex = items.findIndex((item) => item.hardware === "chatplc");
+    const stride = cards.reduce((sum, card) => sum + card.width + gap, 0) / cards.length;
+    const radius = stride / SLOT_ANGLE;
+    const update = () => {
+      projectTrack(cards, viewport.scrollLeft, radius).forEach(({x, angle, transform}, index) => {
+        frames[index].style.transform = `translateX(${x}px)`;
+        devices[index].style.setProperty("--projection", transform);
+        devices[index].style.setProperty("--turn", `${angle}rad`);
+        if (index === hardwareIndex && hardware && !zoomedItem) renderer?.draw(hardware, angle);
+      });
+    };
+    update();
+    viewport.addEventListener("scroll", update);
+    return () => {
+      viewport.removeEventListener("scroll", update);
+      frames.forEach((frame) => frame.style.removeProperty("transform"));
+      devices.forEach((device) => {
+        device.style.removeProperty("--projection");
+        device.style.removeProperty("--turn");
+      });
+    };
+  }, [cards, gap, items, reduceMotion, renderer, zoomedItem]);
 
   const closeZoom = useCallback(() => setZoomedItem(null), []);
 
@@ -493,7 +567,7 @@ export function WorkCarousel({
                   style={{
                     gap,
                     paddingBlock: TRACK_PADDING / 2,
-                    paddingInlineStart: trackSize.startInset,
+                    paddingInlineStart: `calc(50% - ${cards[0].width / 2}px)`,
                     paddingInlineEnd: `calc(50% - ${cards[cards.length - 1].width / 2}px)`,
                   }}
                 >
@@ -504,13 +578,10 @@ export function WorkCarousel({
                       data-id={item.id}
                       data-gallery-source={zoomedItem === item ? "" : undefined}
                       aria-current={activeId === item.id ? "true" : undefined}
-                      aria-haspopup="dialog"
+                      aria-haspopup={activeId === item.id ? "dialog" : undefined}
                       aria-label={item.title}
-                      className="work-card-slot relative flex shrink-0 cursor-pointer snap-center flex-col items-center bg-transparent p-0 first:snap-start"
-                      style={{
-                        width: cards[index].width,
-                        scrollMarginInlineStart: index === 0 ? trackSize.startInset : undefined,
-                      }}
+                      className="work-card-slot pointer-events-none relative shrink-0 cursor-pointer snap-center bg-transparent p-0"
+                      style={{width: cards[index].width}}
                       onFocus={(event) => {
                         // Dialog focus restoration can briefly revisit the previous card.
                         if (!zoomedItem && activeId !== item.id && event.currentTarget.matches(":focus-visible")) {
@@ -527,16 +598,32 @@ export function WorkCarousel({
                         const buttons = event.currentTarget.parentElement?.querySelectorAll("button");
                         buttons?.[next]?.focus({preventScroll: true});
                       }}
-                      onClick={() => setZoomedItem(item)}
+                      onClick={() => {
+                        const position = containerRef.current?.scrollLeft ?? 0;
+                        if (activeId !== item.id || Math.abs(position - cards[index].offset) > SNAP_TOLERANCE) {
+                          scrollToCard(index, reduceMotion ? "instant" : "smooth");
+                          return;
+                        }
+                        setZoomedItem(item);
+                      }}
                     >
-                      <div
-                        className="work-card"
-                        style={{height: cards[index].height, aspectRatio: deviceAspect(item)}}
-                      >
-                        <WorkDevice item={item} eager={index === 0} />
-                      </div>
-                      <div className="flex w-max items-end" style={{height: CAPTION_HEIGHT}}>
-                        <WorkCaption item={item} />
+                      <div className="work-card-frame flex flex-col items-center">
+                        <div
+                          className="work-card *:pointer-events-auto"
+                          style={{height: cards[index].height, aspectRatio: deviceAspect(item)}}
+                        >
+                          <WorkDevice item={item} eager={index === 0} />
+                        </div>
+                        <motion.div
+                          initial={false}
+                          animate={activeId === item.id ? {opacity: 1, y: 0} : {opacity: 0, y: 6}}
+                          transition={reduceMotion ? {duration: 0} : snappySpring}
+                          aria-hidden={activeId !== item.id}
+                          className="flex w-max items-end aria-[hidden=false]:pointer-events-auto"
+                          style={{height: CAPTION_HEIGHT}}
+                        >
+                          <WorkCaption item={item} />
+                        </motion.div>
                       </div>
                     </button>
                   ))}
@@ -900,7 +987,11 @@ function WorkDevice({
     return <WorkMonitor hardware={item.hardware} wideBezel={item.wideBezel}>{media}</WorkMonitor>;
   }
 
-  return <div className="size-full drop-shadow-md">{media}</div>;
+  return (
+    <div className="work-media size-full drop-shadow-md" data-type={item.type}>
+      {media}
+    </div>
+  );
 }
 
 // Images that have finished loading once this session; skipping the blur

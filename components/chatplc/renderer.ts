@@ -53,19 +53,25 @@ export async function createDeviceScene(canvas: HTMLCanvasElement) {
   };
 }
 
-// One front-view canvas moves between the carousel and gallery cover.
+// Share one canvas between the carousel and gallery cover.
 export async function createDeviceRenderer() {
   const canvas = document.createElement("canvas");
   const device = await createDeviceScene(canvas);
   if (!device) return null;
-  const {renderer, scene} = device;
-  renderer.setSize(768, 1024, false);
+  const {renderer, scene, caseGroup, studio} = device;
   const camera = new THREE.PerspectiveCamera(10, 0.75, 0.1, 500);
   camera.position.set(0, 3, 32);
   camera.lookAt(0, 0, 0);
 
-  function draw(host: HTMLElement) {
-    if (canvas.parentElement !== host) host.append(canvas);
+  function draw(host: HTMLElement, angle = 0) {
+    if (canvas.parentElement !== host) {
+      host.append(canvas);
+      const width = host.closest("dialog") ? 768 : 384;
+      renderer.setSize(width, width * 4 / 3, false);
+    } else if (caseGroup.rotation.y === angle) return;
+
+    caseGroup.rotation.y = angle;
+    studio.contactShadow.rotation.y = angle;
     renderer.render(scene, camera);
   }
 
