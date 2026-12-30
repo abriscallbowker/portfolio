@@ -367,3 +367,31 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
     animation: none;
   }
 }
+
+::view-transition-group(.work-move) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.work-move),
+  ::view-transition-old(.work-move),
+  ::view-transition-new(.work-move) {
+    animation-duration: 0s;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  a:hover .work-subtitle {
+    background-image: linear-gradient(105deg, var(--subdued) 43%, #b8b8b8 50%, var(--subdued) 57%);
+    background-size: 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: work-subtitle-shimmer 1100ms ease-in-out;
+  }
+}
+
+@keyframes work-subtitle-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
