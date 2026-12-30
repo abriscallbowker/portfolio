@@ -1,12 +1,6 @@
 import type {ScreenshotItem} from "@/lib/screenshot-media";
 import prism from "./prism.webp";
-import prismSummary from "./prism-summary.webp";
-import prismChat from "./prism-chat.webp";
-import prismTeam from "./prism-team.webp";
-import prismLibrary from "./prism-library.webp";
-import prismWorkflow from "./prism-workflow.webp";
-import prismDataFeeds from "./prism-data-feeds.webp";
-import chatplc from "./chatplc.webp";
+import chatplcLight from "./chatplc.webp";
 import chatplcDark from "./chatplc-dark.webp";
 import archive from "./archive.webp";
 import caura from "./caura.png";
@@ -37,34 +31,45 @@ export const work: ScreenshotItem[] = [
   {
     id: "fa75a6ee-e63f-4928-a09e-f1f85606075c",
     title: "Prism",
+    closingLogo: "Prism",
     type: "monitor",
     date: {year: 2026, end: "Present"},
     description: "The agentic platform for physical industries.",
     gallery: [
       {
-        type: "image",
-        src: prismSummary,
-        alt: "Prism’s Smart Summary in dark mode with a proposed rebar mix and heat report.",
+        type: "video",
+        src: "/videos/prism/smart-summary.b175ae1ec978.mp4",
+        width: 2998,
+        height: 1660,
+        alt: "Prism’s Smart Summary proposes a rebar mix and offers to create a heat report.",
       },
       {
-        type: "image",
-        src: prismChat,
-        alt: "A chat with Prism showing when the spray flow dropped below the alert threshold and recovered.",
+        type: "video",
+        src: "/videos/prism/agent-output.31f768aac3f9.mp4",
+        width: 2998,
+        height: 1660,
+        alt: "Prism generates a heat report in chat and saves it to the library.",
       },
       {
-        type: "image",
-        src: prismTeam,
-        alt: "The melt shop team chat with Prism highlighted in the @mention menu above the message field.",
+        type: "video",
+        src: "/videos/prism/team-chat.5ff9324bd1e3.mp4",
+        width: 2998,
+        height: 1660,
+        alt: "A team member asks Prism to investigate energy use in the melt shop chat.",
       },
       {
-        type: "image",
-        src: prismLibrary,
-        alt: "Prism’s library of reports, charts and photos with the production report sharing menu open.",
+        type: "video",
+        src: "/videos/prism/library.27de2c0bede5.mp4",
+        width: 2998,
+        height: 1660,
+        alt: "Browsing the Prism library and opening the sharing options for a production report.",
       },
       {
-        type: "image",
-        src: prismWorkflow,
-        alt: "A workflow that reads the heat schedule every morning and posts the daily charge plan in Prism chat.",
+        type: "video",
+        src: "/videos/prism/workflow.c5ffdb6a5433.mp4",
+        width: 2998,
+        height: 1660,
+        alt: "Reviewing scheduled and event-triggered workflows in Prism.",
       },
       {
         type: "video",
@@ -74,9 +79,11 @@ export const work: ScreenshotItem[] = [
         alt: "Searching in Prism.",
       },
       {
-        type: "image",
-        src: prismDataFeeds,
-        alt: "Data feed settings showing event quality and connections to databases, business systems and equipment.",
+        type: "video",
+        src: "/videos/prism/settings.e8c4cd58f60d.mp4",
+        width: 2998,
+        height: 1660,
+        alt: "Exploring data feeds and managing agent memories in Prism settings.",
       },
     ],
     image: prism,
@@ -85,41 +92,34 @@ export const work: ScreenshotItem[] = [
   {
     id: "4ceb7f6c-4417-439c-85fa-1d9071ba8da6",
     title: "ChatPLC",
+    closingLogo: "ChatPLC",
     type: "monitor",
     hardware: "chatplc",
     date: {year: 2026},
     description: "Local AI for debugging industrial equipment.",
     gallery: [
       {
-        type: "video",
-        presentation: "chatplc-connection",
-        src: "/videos/chatplc/connect.0163df7a8502.mp4",
-        width: 1632,
-        height: 960,
-        alt: "The ChatPLC device turns to show an Ethernet cable plugging into its rear network port.",
-      },
-      {
         type: "image",
-        src: chatplcDark,
-        alt: "ChatPLC’s new chat screen in dark mode.",
+        src: chatplcLight,
+        alt: "ChatPLC’s new chat screen in light mode.",
       },
       {
         type: "video",
-        src: "/videos/chatplc/setup.b116114d4cf2.mp4",
+        src: "/videos/chatplc/setup.95eecab69577.mp4",
         width: 2000,
         height: 1108,
         alt: "ChatPLC connects to a ControlLogix PLC and displays live values for six cooling system tags.",
       },
       {
         type: "video",
-        src: "/videos/chatplc/debug.de3dbca48a36.mp4",
+        src: "/videos/chatplc/debug.381a9d83647d.mp4",
         width: 2000,
         height: 1108,
         alt: "ChatPLC traces the ladder logic and explains why cooling failed after the standby pump started.",
       },
     ],
-    image: chatplc,
-    alt: "ChatPLC’s new chat screen with the local AI device in front of the monitor.",
+    image: chatplcDark,
+    alt: "ChatPLC’s new chat screen in dark mode with the local AI device in front of the monitor.",
   },
   {
     id: "10eb9fcc-5a1d-41ab-9288-6d856a0263f5",

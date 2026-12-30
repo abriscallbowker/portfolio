@@ -21,7 +21,7 @@ import {
   type RefObject,
 } from "react";
 import {MONITOR_ASPECT, WorkMonitor} from "./work-monitor";
-import {ChatPLCConnection} from "./chatplc/connection";
+import {WorkLogo} from "./work-logo";
 import type {DeviceRenderer} from "./chatplc/renderer";
 
 const MD_QUERY = "(min-width: 810px)";
@@ -794,6 +794,7 @@ function WorkGallery({
               first={index === 0}
             />
           ))}
+          {item.closingLogo && <WorkLogo brand={item.closingLogo} scrollRef={scrollRef} />}
         </div>
       </div>
     </dialog>
@@ -812,7 +813,6 @@ function WorkGalleryItem({
   first: boolean;
 }) {
   const [ready, setReady] = useState(false);
-  const connection = media.type === "video" && media.presentation === "chatplc-connection";
   const content = media.type === "image" ? (
     <Image
       src={media.src}
@@ -827,13 +827,11 @@ function WorkGalleryItem({
       onError={() => setReady(true)}
       className="block h-auto w-full"
     />
-  ) : connection ? (
-    <ChatPLCConnection {...media} />
   ) : (
     <WritingVideo {...media} />
   );
 
-  const frame = item.type === "monitor" && !connection ? (
+  const frame = item.type === "monitor" ? (
     <div className="relative aspect-[17/10] bg-inset">
       <div className="absolute top-[7%] left-[6%] w-full" style={{aspectRatio: MONITOR_ASPECT}}>
         <WorkMonitor>{content}</WorkMonitor>
