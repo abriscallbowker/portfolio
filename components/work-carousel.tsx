@@ -706,7 +706,7 @@ function WorkGallery({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className={`work-gallery fixed inset-0 m-auto max-h-none w-[calc(100%-1.5rem)] overflow-visible rounded-[28px] bg-transparent text-ink backdrop:bg-background/95 md:backdrop:bg-transparent md:backdrop:backdrop-blur-lg ${
+      className={`work-gallery fixed inset-0 m-auto max-h-none w-[calc(100%-1.5rem)] overflow-visible rounded-[28px] bg-transparent text-ink backdrop:bg-background/95 md:backdrop:bg-background/60 md:backdrop:backdrop-blur-lg ${
         wideGallery ? "max-w-[min(1024px,100dvh)]" : "max-w-[688px]"
       } ${singleImage ? "" : "h-[90dvh]"}`}
     >
