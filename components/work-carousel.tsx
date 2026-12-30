@@ -138,6 +138,14 @@ function closestCard(cards: {offset: number}[], position: number) {
 
 type CarouselCard = ReturnType<typeof layoutCards>[number];
 
+// Keep the camera distance and horizon proportional as the gallery enlarges
+// the front-facing monitor. Its stand and hardware sit off the screen plane.
+function monitorProjection(card: CarouselCard, trackHeight: number) {
+  const unit = 100 / card.faceWidth;
+  const dy = (trackHeight - card.height) / 2 * unit;
+  return `translateY(${-dy}cqw) perspective(${PERSPECTIVE * unit}cqw) translateY(${dy}cqw)`;
+}
+
 function projectCard(card: CarouselCard, dx: number, radius: number) {
   const angle = Math.abs(dx) <= SNAP_TOLERANCE ? 0 : Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, dx / radius));
   const cosine = Math.cos(angle);
@@ -608,6 +616,9 @@ export function WorkCarousel({
     );
   }
 
+  const trackHeight = Math.max(...cards.map((card) => card.height));
+  const monitor = zoomedItem?.type === "monitor" ? cards[items.indexOf(zoomedItem)] : undefined;
+
   return (
     <>
       <section
@@ -618,7 +629,7 @@ export function WorkCarousel({
         <div
           className="work-carousel w-full"
           style={{
-            "--track-height": `${Math.max(...cards.map((card) => card.height)) + TRACK_PADDING + CAPTION_HEIGHT}px`,
+            "--track-height": `${trackHeight + TRACK_PADDING + CAPTION_HEIGHT}px`,
             "--track-travel": `${cards[cards.length - 1].offset}px`,
           } as CSSProperties}
         >
@@ -716,6 +727,7 @@ export function WorkCarousel({
       {zoomedItem && (
         <WorkGallery
           renderer={renderer}
+          projection={monitor && !reduceMotion && cards.length > 1 ? monitorProjection(monitor, trackHeight) : undefined}
           sectionRef={sectionRef}
           item={zoomedItem}
           onClose={closeZoom}
@@ -736,12 +748,14 @@ function galleryTransform(from: DOMRect, to: DOMRect, resize: boolean) {
 
 function WorkGallery({
   renderer,
+  projection,
   item,
   onClose,
   reduceMotion,
   sectionRef,
 }: {
   renderer: DeviceRenderer;
+  projection?: string;
   item: ScreenshotItem;
   onClose: () => void;
   reduceMotion: boolean;
@@ -888,7 +902,18 @@ function WorkGallery({
         {transform: galleryTransform(source.getBoundingClientRect(), base, resize).transform},
       ], timing);
     };
-    returnToCard(hero, heroStart, device, true);
+    if (item.type === "monitor") {
+      // Finish at the card's actual layout size so the screen and bezel are
+      // rasterized at the same resolution on both sides of the handoff.
+      const bounds = (rect: DOMRect) => ({
+        position: "fixed",
+        left: `${rect.left}px`, top: `${rect.top}px`,
+        width: `${rect.width}px`, height: `${rect.height}px`,
+      });
+      hero.firstElementChild!.animate([bounds(heroStart), bounds(device.getBoundingClientRect())], timing);
+    } else {
+      returnToCard(hero, heroStart, device, true);
+    }
     returnToCard(heading, headingStart, caption, false).onfinish = onClose;
   }
 
@@ -938,11 +963,12 @@ function WorkGallery({
             ref={heroRef}
             className="mx-auto min-h-0 max-w-full"
             style={{
+              "--projection": projection,
               aspectRatio: deviceAspect(item),
               // Start at full width, then let the device shrink to fit above the caption.
               flexBasis: singleImage ? `calc(100cqw / ${deviceAspect(item)})` : undefined,
               width: wideGallery ? undefined : `${deviceAspect(item) * 54}dvh`,
-            }}
+            } as CSSProperties}
           >
             <WorkDevice item={item} sizes={wideGallery ? gallerySizes : undefined} eager />
           </div>
@@ -1113,6 +1139,7 @@ function WorkMedia({
       width={width}
       height={height}
       draggable={false}
+      style={monitor ? {"--screen-aspect": width / height} as CSSProperties : undefined}
       unoptimized={monitor}
       loading={monitor || eager ? "eager" : "lazy"}
       decoding="sync"

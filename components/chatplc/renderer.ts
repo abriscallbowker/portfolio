@@ -64,11 +64,11 @@ export async function createDeviceRenderer() {
   camera.lookAt(0, 0, 0);
 
   function draw(host: HTMLElement, angle = 0) {
-    if (canvas.parentElement !== host) {
-      host.append(canvas);
-      const width = host.closest("dialog") ? 768 : 384;
-      renderer.setSize(width, width * 4 / 3, false);
-    } else if (caseGroup.rotation.y === angle) return;
+    if (canvas.parentElement === host && caseGroup.rotation.y === angle) return;
+    if (canvas.parentElement !== host) host.append(canvas);
+    // Match the gallery at rest and use a smaller buffer while turning.
+    const width = angle === 0 ? 768 : 384;
+    if (canvas.width !== width) renderer.setSize(width, width * 4 / 3, false);
 
     caseGroup.rotation.y = angle;
     studio.contactShadow.rotation.y = angle;
