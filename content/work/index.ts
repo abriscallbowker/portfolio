@@ -1,20 +1,22 @@
 import type {ScreenshotItem} from "@/lib/screenshot-media";
-import prax from "./prax.webp";
-import cradle from "./cradle.webp";
+import prism from "./prism.webp";
+import prismSummary from "./prism-summary.webp";
+import prismChat from "./prism-chat.webp";
+import prismTeam from "./prism-team.webp";
+import prismLibrary from "./prism-library.webp";
+import prismWorkflow from "./prism-workflow.webp";
+import prismDataFeeds from "./prism-data-feeds.webp";
+import chatplc from "./chatplc.webp";
+import chatplcDark from "./chatplc-dark.webp";
 import archive from "./archive.webp";
-import jelly from "./jelly.webp";
 import caura from "./caura.png";
-import cauraMaps from "./caura-maps.webp";
-import cauraRevolut from "./caura-revolut.webp";
 
 import type {Article} from "@/lib/writing";
-import designSystem from "@/content/writing/ds";
-import cradleArticle from "@/content/writing/cradle";
 import archiveArticle from "@/content/writing/archive";
-import jellyArticle from "@/content/writing/jelly";
 import cauraArticle from "@/content/writing/caura";
 import maps from "@/content/writing/caura/maps.webp";
 import insurance from "@/content/writing/caura/insurance.webp";
+import carplay from "@/content/writing/caura/carplay.webp";
 
 function gallery(article: Article) {
   return article.body.filter(
@@ -24,77 +26,118 @@ function gallery(article: Article) {
   );
 }
 
-const cauraMedia = gallery(cauraArticle);
+// Keep the other images in article order, then close with the integrations.
+const cauraIntegrations = [maps, insurance, carplay];
+function integrationOrder({src}: ScreenshotItem["gallery"][number]) {
+  return cauraIntegrations.findIndex((image) => image === src);
+}
 
 export const work: ScreenshotItem[] = [
   {
-    id: "ea78ffcc-4163-4faa-a038-de75a819d06d",
-    title: "Design @ Prax Industries",
-    type: "laptop",
-    date: {year: 2026, month: 10},
-    description: "A design system for humans & agents.",
-    gallery: gallery(designSystem),
-    image: prax,
-    alt: "Screenshot of the Overview tab of the Prax Design System webapp",
+    id: "fa75a6ee-e63f-4928-a09e-f1f85606075c",
+    title: "Prism",
+    type: "monitor",
+    date: {year: 2026, end: "Present"},
+    description: "The agentic platform for physical industries.",
+    gallery: [
+      {
+        type: "image",
+        src: prismSummary,
+        alt: "Prism’s Smart Summary in dark mode with a proposed rebar mix and heat report.",
+      },
+      {
+        type: "image",
+        src: prismChat,
+        alt: "A chat with Prism showing when the spray flow dropped below the alert threshold and recovered.",
+      },
+      {
+        type: "image",
+        src: prismTeam,
+        alt: "The melt shop team chat with Prism highlighted in the @mention menu above the message field.",
+      },
+      {
+        type: "image",
+        src: prismLibrary,
+        alt: "Prism’s library of reports, charts and photos with the production report sharing menu open.",
+      },
+      {
+        type: "image",
+        src: prismWorkflow,
+        alt: "A workflow that reads the heat schedule every morning and posts the daily charge plan in Prism chat.",
+      },
+      {
+        type: "video",
+        src: "/videos/prism/search.c76d0a30dc31.mp4",
+        width: 3002,
+        height: 1660,
+        alt: "Searching in Prism.",
+      },
+      {
+        type: "image",
+        src: prismDataFeeds,
+        alt: "Data feed settings showing event quality and connections to databases, business systems and equipment.",
+      },
+    ],
+    image: prism,
+    alt: "Prism’s Smart Summary showing a proposed rebar mix and a prompt to create a heat report.",
   },
   {
-    id: "6b165428-d7fa-4c05-a50d-6c8ec715157f",
-    title: "Cradle",
-    type: "laptop",
-    date: {year: 2026, month: 8},
-    description: "Media optimisation, for Mac & agents.",
-    gallery: gallery(cradleArticle),
-    image: cradle,
-    alt: "Screenshot of the Cradle macOS app",
+    id: "4ceb7f6c-4417-439c-85fa-1d9071ba8da6",
+    title: "ChatPLC",
+    type: "monitor",
+    hardware: "chatplc",
+    date: {year: 2026},
+    description: "Local AI for debugging industrial equipment.",
+    gallery: [
+      {
+        type: "video",
+        presentation: "chatplc-connection",
+        src: "/videos/chatplc/connect.0163df7a8502.mp4",
+        width: 1632,
+        height: 960,
+        alt: "The ChatPLC device turns to show an Ethernet cable plugging into its rear network port.",
+      },
+      {
+        type: "image",
+        src: chatplcDark,
+        alt: "ChatPLC’s new chat screen in dark mode.",
+      },
+      {
+        type: "video",
+        src: "/videos/chatplc/setup.b116114d4cf2.mp4",
+        width: 2000,
+        height: 1108,
+        alt: "ChatPLC connects to a ControlLogix PLC and displays live values for six cooling system tags.",
+      },
+      {
+        type: "video",
+        src: "/videos/chatplc/debug.de3dbca48a36.mp4",
+        width: 2000,
+        height: 1108,
+        alt: "ChatPLC traces the ladder logic and explains why cooling failed after the standby pump started.",
+      },
+    ],
+    image: chatplc,
+    alt: "ChatPLC’s new chat screen with the local AI device in front of the monitor.",
   },
   {
     id: "10eb9fcc-5a1d-41ab-9288-6d856a0263f5",
     title: "Archive",
     type: "mobile",
-    date: {year: 2026, month: 2},
+    date: {year: 2025},
     description: "A private archive for friends & family.",
     gallery: gallery(archiveArticle),
     image: archive,
     alt: "Screenshot of the Archive home screen.",
   },
   {
-    id: "7e6a75f2-58e8-4100-b89a-da6eb68a0669",
-    title: "Jelly Tutor",
-    type: "mobile",
-    date: {year: 2024, month: 9},
-    description: "AI-powered tutor app for kids.",
-    gallery: gallery(jellyArticle),
-    image: jelly,
-    alt: "Screenshot of a maths question on the Jelly Tutor iOS app",
-  },
-  {
     id: "c880418a-f70a-4eec-97d7-7a7a13585007",
     title: "Caura",
     type: "mobile",
-    date: {year: 2023, month: 3},
+    date: {year: 2021, end: 2024},
     description: "Helping drivers manage their vehicles.",
-    gallery: cauraMedia.filter(({src}) => src !== maps && src !== insurance),
+    gallery: gallery(cauraArticle).sort((a, b) => integrationOrder(a) - integrationOrder(b)),
     image: caura,
     alt: "Screenshot of the Caura home screen",
-  },
-  {
-    id: "922e9ad8-33a4-4abf-a405-b860bc3a93fa",
-    title: "Caura x Google Maps",
-    type: "mobile",
-    date: {year: 2023, month: 2},
-    description: "Pay for charges directly in Google Maps.",
-    gallery: cauraMedia.filter(({src}) => src === maps),
-    image: cauraMaps,
-    alt: "Screenshot of Caura integration in Google Maps",
-  },
-  {
-    id: "80256ced-b2f7-4a78-9865-f67f46e5a771",
-    title: "Caura x Revolut",
-    type: "mobile",
-    date: {year: 2022, month: 2},
-    description: "Revolut car insurance concept.",
-    gallery: cauraMedia.filter(({src}) => src === insurance),
-    image: cauraRevolut,
-    alt: "Screenshot of Revolut car insurance concept, powered by Caura",
   },
 ];
