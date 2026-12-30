@@ -828,7 +828,7 @@ function WorkGalleryItem({
       className="block h-auto w-full"
     />
   ) : (
-    <WritingVideo {...media} />
+    <WritingVideo {...media} loop={item.title !== "Prism" && item.title !== "ChatPLC"} />
   );
 
   const frame = item.type === "monitor" ? (

@@ -105,14 +105,14 @@ export const work: ScreenshotItem[] = [
       },
       {
         type: "video",
-        src: "/videos/chatplc/setup.95eecab69577.mp4",
+        src: "/videos/chatplc/setup.3e4ef4ed87e9.mp4",
         width: 2000,
         height: 1108,
         alt: "ChatPLC connects to a ControlLogix PLC and displays live values for six cooling system tags.",
       },
       {
         type: "video",
-        src: "/videos/chatplc/debug.381a9d83647d.mp4",
+        src: "/videos/chatplc/debug.a22011f70f51.mp4",
         width: 2000,
         height: 1108,
         alt: "ChatPLC traces the ladder logic and explains why cooling failed after the standby pump started.",
