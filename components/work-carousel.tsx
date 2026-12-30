@@ -46,6 +46,11 @@ const MIN_CARD_HEIGHT = 140;
 const MOBILE_DEVICE_INSET = 64;
 const DESKTOP_CLEARANCE = 160;
 
+function outsideTrack(position: number, end: number) {
+  // The browser reports fractional offsets but integer scroll dimensions.
+  return position < -SNAP_TOLERANCE || position > end + SNAP_TOLERANCE;
+}
+
 type LayoutOpts = {
   md: boolean;
   maxHeight: number;
@@ -343,13 +348,35 @@ export function WorkCarousel({
     return () => observer.disconnect();
   }, []);
 
+  const pendingScroll = useRef<number | null>(null);
+  const cancelPendingScroll = useCallback(() => {
+    if (pendingScroll.current !== null) cancelAnimationFrame(pendingScroll.current);
+    pendingScroll.current = null;
+  }, []);
+
   const scrollToCard = useCallback((index: number, behavior: ScrollBehavior) => {
-    if (!cards[index]) return;
-    containerRef.current?.scrollTo({
-      left: cards[index].offset,
-      behavior,
-    });
-  }, [cards]);
+    cancelPendingScroll();
+    const viewport = containerRef.current;
+    const vertical = verticalRef.current;
+    if (!viewport || !cards[index]) return;
+
+    // WebKit can apply a smooth scroll instantly during elastic overscroll.
+    // Let whichever axis owns the bounce return to its edge first.
+    const move = () => {
+      if (behavior === "smooth" && (
+        outsideTrack(viewport.scrollLeft, viewport.scrollWidth - viewport.clientWidth) ||
+        (vertical && outsideTrack(vertical.scrollTop, vertical.scrollHeight - vertical.clientHeight))
+      )) {
+        pendingScroll.current = requestAnimationFrame(move);
+        return;
+      }
+      pendingScroll.current = null;
+      viewport.scrollTo({left: cards[index].offset, behavior});
+    };
+    move();
+  }, [cards, cancelPendingScroll]);
+
+  useLayoutEffect(() => cancelPendingScroll, [cancelPendingScroll, cards, zoomedItem, reduceMotion]);
 
   // Restore the selected snap point after resizing.
   useLayoutEffect(() => {
@@ -481,6 +508,14 @@ export function WorkCarousel({
       const horizontal = Math.abs(event.deltaX) >= Math.abs(event.deltaY);
       const left = inRange(viewport.scrollLeft, horizontalEnd);
 
+      const delta = horizontal ? event.deltaX : event.deltaY;
+      const outward = delta < 0 ? left === 0 : left === horizontalEnd;
+      if (pendingScroll.current !== null) {
+        // Momentum from the original swipe can outlast the click.
+        if (outward) return;
+        cancelPendingScroll();
+      }
+
       // A fresh horizontal swipe belongs to the native viewport. During a
       // vertical gesture or its snap, the browser may still target the outer
       // scroller, so take over both axes until the wheel goes idle.
@@ -498,8 +533,6 @@ export function WorkCarousel({
       }
       if (horizontal || !path.includes(vertical)) wheelMode = "direct";
 
-      const delta = horizontal ? event.deltaX : event.deltaY;
-      const outward = delta < 0 ? left === 0 : left === horizontalEnd;
       if (!outward) viewport.dataset.wheeling = "";
       scheduleSettle();
       if (wheelMode === "vertical") return;
@@ -533,10 +566,11 @@ export function WorkCarousel({
       viewport.removeEventListener("scrollend", onScrollEnd);
       restoreSnap();
     };
-  }, [cards, scrollToCard, desktop, reduceMotion, zoomedItem]);
+  }, [cards, scrollToCard, cancelPendingScroll, desktop, reduceMotion, zoomedItem]);
 
   // Touch and horizontal trackpad gestures use native scrolling directly.
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    cancelPendingScroll();
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     dragRef.current = {
       id: event.pointerId,
