@@ -423,7 +423,8 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
     height: 100cqw;
     transform-origin: top left;
     transform: rotate(-90deg) translateX(-50%);
-    overflow: auto;
+    /* Local X would move the cards vertically after rotation. */
+    overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
   }
@@ -447,6 +448,8 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
     top: 0;
     left: 50%;
     width: 100cqw;
+    /* Let vertical gestures reach the rotated parent. */
+    overflow-y: hidden;
     transform-origin: top left;
     transform: rotate(90deg) translateY(-50%);
   }

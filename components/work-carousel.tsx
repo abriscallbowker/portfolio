@@ -280,15 +280,17 @@ export function WorkCarousel({
 
   const closeZoom = useCallback(() => setZoomedItem(null), []);
 
-  // Both axes have a native scroll range. Only mirror the active axis so
-  // writing a scroll position never cancels the browser's elastic overscroll.
+  // Let the first axis scroll natively so a single swipe can travel into
+  // elastic overscroll. Mirror only the in-range distance to the other axis.
   useEffect(() => {
     const viewport = containerRef.current;
     const vertical = verticalRef.current;
     if (!desktop || zoomedItem || !viewport || !vertical || cards.length < 2) return;
     const horizontalEnd = viewport.scrollWidth - viewport.clientWidth;
     const verticalEnd = vertical.scrollHeight - vertical.clientHeight;
-    let scrollingVertical = false;
+    let wheelMode: "vertical" | "direct" | undefined;
+    let lastHorizontal = -Infinity;
+    let remainder = 0;
     let timer: number | undefined;
     let restoreTimer: number | undefined;
     let start = 0;
@@ -297,7 +299,9 @@ export function WorkCarousel({
       window.clearTimeout(timer);
       window.clearTimeout(restoreTimer);
       timer = undefined;
-      scrollingVertical = false;
+      restoreTimer = undefined;
+      wheelMode = undefined;
+      remainder = 0;
       delete viewport.dataset.wheeling;
     };
 
@@ -307,7 +311,9 @@ export function WorkCarousel({
         return;
       }
       timer = undefined;
-      scrollingVertical = false;
+      restoreTimer = undefined;
+      wheelMode = undefined;
+      remainder = 0;
       const position = viewport.scrollLeft;
       const distance = position - start;
       let target = closestCard(cards, position);
@@ -339,7 +345,7 @@ export function WorkCarousel({
     const inRange = (position: number, end: number) => Math.min(end, Math.max(0, position));
 
     const onVerticalScroll = () => {
-      if (!scrollingVertical) return;
+      if (wheelMode !== "vertical") return;
       const top = vertical.scrollTop;
       const left = top >= verticalEnd ? horizontalEnd : Math.max(0, top);
       if (inRange(viewport.scrollLeft, horizontalEnd) !== left) viewport.scrollLeft = left;
@@ -347,9 +353,7 @@ export function WorkCarousel({
     };
 
     const onHorizontalScroll = () => {
-      // The horizontal snap can keep moving after the wheel changes axis.
-      // Keep the vertical gesture in control until it settles.
-      if (scrollingVertical) return onVerticalScroll();
+      if (wheelMode === "vertical") return onVerticalScroll();
       const left = viewport.scrollLeft;
       const top = left >= horizontalEnd ? verticalEnd : Math.max(0, left);
       // A late snap event at the same edge must not reset a native bounce.
@@ -358,42 +362,58 @@ export function WorkCarousel({
 
     const onWheel = (event: WheelEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
-        restoreSnap();
+      if (!event.deltaX && !event.deltaY) return;
+      const horizontal = Math.abs(event.deltaX) >= Math.abs(event.deltaY);
+      const left = inRange(viewport.scrollLeft, horizontalEnd);
+
+      // A fresh horizontal swipe belongs to the native viewport. During a
+      // vertical gesture or its snap, the browser may still target the outer
+      // scroller, so take over both axes until the wheel goes idle.
+      const path = event.composedPath();
+      if (horizontal && !wheelMode && restoreTimer === undefined && path.includes(viewport)) {
+        lastHorizontal = event.timeStamp;
         return;
       }
 
-      // Claim the axis even when the gesture starts at a boundary. A late
-      // horizontal scroll event mustn't reset the vertical spring.
-      scrollingVertical = event.composedPath().includes(vertical);
-      if (timer === undefined) {
+      if (!wheelMode) {
         window.clearTimeout(restoreTimer);
-        start = viewport.scrollLeft;
+        restoreTimer = undefined;
+        start = left;
+        wheelMode = event.timeStamp - lastHorizontal < WHEEL_IDLE_MS ? "direct" : "vertical";
       }
+      if (horizontal || !path.includes(vertical)) wheelMode = "direct";
 
-      const outward = event.deltaY < 0
-        ? viewport.scrollLeft <= 0
-        : viewport.scrollLeft >= horizontalEnd;
+      const delta = horizontal ? event.deltaX : event.deltaY;
+      const outward = delta < 0 ? left === 0 : left === horizontalEnd;
       if (!outward) viewport.dataset.wheeling = "";
-      if (!scrollingVertical) {
-        // Navigation controls sit above the scroll area and still need to
-        // pass wheel input through to the carousel.
-        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
-        viewport.scrollLeft += event.deltaY * unit;
-      }
       scheduleSettle();
+      if (wheelMode === "vertical") return;
+
+      // Allow native bounce after an axis change. Keep direct mode for the
+      // reversal in case the browser is still latched to the previous axis.
+      if (outward && !horizontal && path.includes(vertical)) {
+        onHorizontalScroll();
+        return;
+      }
+      if (event.cancelable) event.preventDefault();
+      if (outward) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
+      const next = inRange(left + delta * unit + remainder, horizontalEnd);
+      viewport.scrollLeft = next;
+      // Some browsers round scrollLeft to whole pixels on every write.
+      remainder = next - viewport.scrollLeft;
     };
 
     onHorizontalScroll();
     vertical.addEventListener("scroll", onVerticalScroll);
     viewport.addEventListener("scroll", onHorizontalScroll);
-    window.addEventListener("wheel", onWheel, {passive: true});
+    window.addEventListener("wheel", onWheel, {capture: true, passive: false});
     viewport.addEventListener("pointerdown", restoreSnap);
     viewport.addEventListener("scrollend", onScrollEnd);
     return () => {
       vertical.removeEventListener("scroll", onVerticalScroll);
       viewport.removeEventListener("scroll", onHorizontalScroll);
-      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("wheel", onWheel, true);
       viewport.removeEventListener("pointerdown", restoreSnap);
       viewport.removeEventListener("scrollend", onScrollEnd);
       restoreSnap();
@@ -782,7 +802,7 @@ function WorkCaption({item, modal = false}: {item: ScreenshotItem; modal?: boole
 
   return (
     <div data-work-caption="" className="flex flex-col gap-2 text-center">
-      <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+      <div className={`flex flex-wrap items-baseline justify-center gap-y-1 ${modal ? "gap-x-3" : "gap-x-1.5 md:gap-x-2"}`}>
         <Title id={modal ? "work-title" : undefined} className="text-body-md font-medium text-ink">
           {item.title}
         </Title>
