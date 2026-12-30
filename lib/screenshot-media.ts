@@ -6,8 +6,9 @@ export const PHONE_ASPECT = 9 / 19.5;
 export type ScreenshotItem = {
   id: string;
   title: string;
-  type: "mobile" | "laptop";
-  date: {month: number; year: number};
+  type: "mobile" | "laptop" | "monitor";
+  hardware?: "chatplc";
+  date: {year: number; end?: number | "Present"};
   description?: string;
   gallery: Extract<WritingBlock, {type: "image" | "video"}>[];
   alt?: string;

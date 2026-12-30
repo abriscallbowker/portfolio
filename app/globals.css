@@ -368,26 +368,94 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   }
 }
 
-@media (min-width: 1025px) {
+.work-vertical,
+.work-sticky {
+  display: contents;
+}
+
+.work-viewport {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+@media (min-width: 810px) and (any-pointer: fine) {
+  html:has(.work-carousel) {
+    /* Lock page movement without disabling native vertical edge effects. */
+    overflow: hidden;
+    overscroll-behavior-y: contain;
+  }
+
+  body:has(.work-carousel) {
+    height: 100dvh;
+    overflow: clip;
+  }
+
+  /* Leave room for the caption in short desktop windows. */
+  main:has(.work-carousel) {
+    padding-top: clamp(12px, 100dvh - 464px, 6rem);
+  }
+
+  /* Let wheel gestures on the surrounding whitespace reach the track. */
+  main:has(.work-carousel) [data-site-header],
+  .work-carousel + [aria-live] {
+    pointer-events: none;
+  }
+
+  main:has(.work-carousel) [data-site-header] :is(a, button, img) {
+    pointer-events: auto;
+  }
+
   .work-carousel {
-    max-width: min(820px, 76vw);
+    position: relative;
+    container-type: inline-size;
+    height: var(--track-height);
+  }
+
+  /* Turn the native vertical scroller sideways, including its edge bounce.
+     Extend it one screen above and below the centre of the track. */
+  .work-vertical {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 200dvh;
+    height: 100cqw;
+    transform-origin: top left;
+    transform: rotate(-90deg) translateX(-50%);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .work-vertical::after {
+    content: "";
+    display: block;
+    height: var(--track-travel);
+  }
+
+  .work-sticky {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100%;
+    overflow: clip;
   }
 
   .work-viewport {
-    --fade-left: 0px;
-    --fade-right: 0px;
-    --edge-mask: linear-gradient(
-      to right,
-      transparent var(--fade-left),
-      black calc(var(--fade-left) + 14%),
-      black calc(86% - var(--fade-right)),
-      transparent calc(100% - var(--fade-right))
-    );
-    -webkit-mask-image: var(--edge-mask);
-    mask-image: var(--edge-mask);
-    /* Exclude fully masked cards from pointer hit testing. */
-    clip-path: inset(0 var(--fade-right) 0 var(--fade-left));
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100cqw;
+    transform-origin: top left;
+    transform: rotate(90deg) translateY(-50%);
   }
+}
+
+.work-viewport[data-dragging],
+.work-viewport[data-wheeling] {
+  scroll-snap-type: none;
 }
 
 .work-card-slot {
@@ -403,51 +471,11 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   outline-offset: 5px;
 }
 
-.work-card {
-  position: relative;
-  transform-origin: center center;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.work-card-front {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  transform: translateZ(1px);
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.12));
-}
-
-.work-card-depth {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  transform-style: preserve-3d;
-}
-
-.work-card-depth img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  filter: brightness(0.3);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .work-card-depth {
-    display: none;
-  }
-}
-
 .work-card video::-webkit-media-controls {
   display: none !important;
 }
 
-/* Follow the active loop copy even if opening the gallery interrupted a snap. */
+/* The gallery takes over the selected card and caption. */
 [data-gallery-open] [aria-current="true"] .work-card,
 [data-gallery-open] [data-work-caption] {
   visibility: hidden;
