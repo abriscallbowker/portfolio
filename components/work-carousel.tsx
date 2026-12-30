@@ -41,6 +41,7 @@ const PHONE_SCALE = 0.64;
 const MIN_SLOT_WIDTH = 132;
 const TRACK_PADDING = 56;
 const CAPTION_HEIGHT = 56;
+const captionEntrance = {...snappySpring, delay: 0.15};
 const MIN_CARD_HEIGHT = 140;
 const MOBILE_DEVICE_INSET = 64;
 const DESKTOP_CLEARANCE = 160;
@@ -112,7 +113,11 @@ function layoutCards(items: ScreenshotItem[], gap: number, opts: LayoutOpts) {
     if (index === 0) cursor = -size.width / 2;
     const offset = cursor + size.width / 2;
     cursor += size.width + gap;
-    return {...size, offset};
+    // The native snap slot is wider than the visible device on phones.
+    const faceWidth = size.height * deviceAspect(item);
+    const chatplc = item.hardware === "chatplc";
+    const thickness = item.type === "mobile" ? 0.14 : chatplc ? 0.03 : item.type === "monitor" ? 0.019 : 0;
+    return {...size, offset, faceWidth, chatplc, thickness: thickness * faceWidth};
   });
 }
 
@@ -122,48 +127,73 @@ function closestCard(cards: {offset: number}[], position: number) {
   0);
 }
 
-function projectCard(width: number, dx: number, radius: number) {
+type CarouselCard = ReturnType<typeof layoutCards>[number];
+
+function projectCard(card: CarouselCard, dx: number, radius: number) {
   const angle = Math.abs(dx) <= SNAP_TOLERANCE ? 0 : Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, dx / radius));
   const cosine = Math.cos(angle);
+  const sine = Math.sin(angle);
   const scale = 0.45 + 0.55 * cosine;
   // Continue along the tangent once the screen reaches its viewing limit.
   const beyond = Math.max(0, Math.abs(dx) - radius * MAX_ANGLE);
   const depth = (radius * (cosine - 1) - beyond * Math.sin(MAX_ANGLE)) * 0.9;
 
-  // Project both edges through the same perspective as the device.
-  const edge = (x: number) => {
-    const z = depth - x * Math.sin(angle);
-    return x * cosine / (1 - z / PERSPECTIVE);
-  };
-  const half = width * scale / 2;
-  return {
-    left: Math.min(-MIN_SLOT_WIDTH / 2, edge(-half)),
-    right: Math.max(MIN_SLOT_WIDTH / 2, edge(half)),
-    angle,
-    transform: `perspective(${PERSPECTIVE}px) translateZ(${depth}px) rotateY(${angle}rad) scale3d(${scale}, ${scale}, ${scale})`,
-  };
+  // Include the exposed side in the silhouette used to space the cards.
+  const project = (x: number, z: number) => x * scale / (1 - (depth + z * scale) / PERSPECTIVE);
+  const edge = (x: number) => project(x * cosine, -x * sine);
+  const half = card.faceWidth / 2;
+  const backShift = -card.thickness * Math.tan(angle);
+  const left = edge(-half + Math.min(0, backShift));
+  let right = edge(half + Math.max(0, backShift));
+  if (card.chatplc) {
+    // The case can extend past the monitor. Match its centre and half
+    // extents in work-monitor.module.css, in fractions of monitor width.
+    const x = 0.32 * cosine + 0.18 * sine;
+    const z = 0.18 * cosine - 0.32 * sine;
+    const halfCase = 0.07 * cosine + 0.12 * Math.abs(sine);
+    right = Math.max(right, project((x + halfCase) * card.faceWidth, z * card.faceWidth));
+  }
+  return {left, right, angle, scale, depth, backShift};
 }
 
-function projectTrack(cards: ReturnType<typeof layoutCards>, position: number, radius: number) {
+function projectTrack(cards: CarouselCard[], position: number, radius: number, gap: number) {
   const origin = Math.max(0, Math.min(position, cards[cards.length - 1].offset));
   const end = cards.findIndex((card) => card.offset >= origin);
   const start = Math.max(0, end - 1);
   const span = cards[end].offset - cards[start].offset;
   const t = span > 0 ? (origin - cards[start].offset) / span : 0;
-  let shift = 0;
-  const projections = cards.map(({width, offset}) => {
-    const {left, right, angle, transform} = projectCard(width, offset - origin, radius);
-    // Close up the space lost to perspective, preserving the original gaps.
-    shift -= width / 2 + left;
-    const correction = shift;
-    shift += right - width / 2;
-    return {correction, angle, transform};
-  });
 
-  // Interpolate the correction between neighbouring snap points so the
-  // active card stays in place while the rest of the arc moves around it.
-  const anchor = projections[start].correction * (1 - t) + projections[end].correction * t;
-  return projections.map(({correction, angle, transform}) => ({x: correction - anchor, angle, transform}));
+  // Turning changes a card's visible width, which moves its neighbours.
+  // Solve for the centres on the arc using only the cached layout.
+  const centres = cards.map((card) => card.offset - origin);
+  for (let pass = 0; pass < 8; pass++) {
+    let cursor = 0;
+    const packed = cards.map((card, i) => {
+      const {left, right} = projectCard(card, centres[i], radius);
+      const centre = cursor - left;
+      cursor = centre + right + gap;
+      return centre;
+    });
+    const anchor = packed[start] * (1 - t) + packed[end] * t;
+    let change = 0;
+    for (let i = 0; i < cards.length; i++) {
+      const next = packed[i] - anchor;
+      change = Math.max(change, Math.abs(next - centres[i]));
+      centres[i] = next;
+    }
+    if (change < 0.1) break;
+  }
+
+  const trackHeight = Math.max(...cards.map((card) => card.height));
+  return cards.map((card, i) => {
+    const {angle, scale, depth, backShift} = projectCard(card, centres[i], radius);
+    const x = centres[i] - (card.offset - origin);
+    // Project all devices around the same horizon so their bases follow
+    // one curve even when a phone sits next to a much taller monitor.
+    const dy = (trackHeight - card.height) / 2;
+    const transform = `translateY(${-dy}px) perspective(${PERSPECTIVE}px) translateZ(${depth}px) rotateY(${angle}rad) scale3d(${scale}, ${scale}, ${scale}) translateY(${dy}px)`;
+    return {x, angle, transform, backShift};
+  });
 }
 
 // Remember the last desktop card height across remounts so Writing →
@@ -329,15 +359,15 @@ export function WorkCarousel({
 
     const frames = viewport.querySelectorAll<HTMLElement>(".work-card-frame");
     const devices = viewport.querySelectorAll<HTMLElement>(".work-card > *");
-    const hardwareIndex = items.findIndex((item) => item.hardware === "chatplc");
-    const stride = cards.reduce((sum, card) => sum + card.width + gap, 0) / cards.length;
+    const stride = cards.reduce((sum, card) => sum + card.faceWidth + gap, 0) / cards.length;
     const radius = stride / SLOT_ANGLE;
     const update = () => {
-      projectTrack(cards, viewport.scrollLeft, radius).forEach(({x, angle, transform}, index) => {
+      projectTrack(cards, viewport.scrollLeft, radius, gap).forEach(({x, angle, transform, backShift}, index) => {
         frames[index].style.transform = `translateX(${x}px)`;
         devices[index].style.setProperty("--projection", transform);
         devices[index].style.setProperty("--turn", `${angle}rad`);
-        if (index === hardwareIndex && hardware && !zoomedItem) renderer?.draw(hardware, angle);
+        devices[index].style.setProperty("--back-shift", `${backShift}px`);
+        if (cards[index].chatplc && hardware && !zoomedItem) renderer?.draw(hardware, angle);
       });
     };
     update();
@@ -348,9 +378,10 @@ export function WorkCarousel({
       devices.forEach((device) => {
         device.style.removeProperty("--projection");
         device.style.removeProperty("--turn");
+        device.style.removeProperty("--back-shift");
       });
     };
-  }, [cards, gap, items, reduceMotion, renderer, zoomedItem]);
+  }, [cards, gap, reduceMotion, renderer, zoomedItem]);
 
   const closeZoom = useCallback(() => setZoomedItem(null), []);
 
@@ -617,7 +648,7 @@ export function WorkCarousel({
                         <motion.div
                           initial={false}
                           animate={activeId === item.id ? {opacity: 1, y: 0} : {opacity: 0, y: 6}}
-                          transition={reduceMotion ? {duration: 0} : snappySpring}
+                          transition={reduceMotion ? {duration: 0} : activeId === item.id ? captionEntrance : snappySpring}
                           aria-hidden={activeId !== item.id}
                           className="flex w-max items-end aria-[hidden=false]:pointer-events-auto"
                           style={{height: CAPTION_HEIGHT}}
