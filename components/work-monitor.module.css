@@ -71,6 +71,12 @@
   border-bottom-left-radius: 0;
 }
 
+/* Gallery monitors extend beyond the right and bottom of their frame. */
+:global(.work-gallery-media) .bezel button {
+  right: calc(4.15cqw + 0.75rem);
+  bottom: calc(0.75cqw + 0.75rem);
+}
+
 .hardware {
   position: absolute;
   left: 66%;

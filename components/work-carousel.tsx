@@ -828,7 +828,7 @@ function WorkGalleryItem({
       className="block h-auto w-full"
     />
   ) : (
-    <WritingVideo {...media} />
+    <WritingVideo {...media} loop={item.title !== "Prism" && item.title !== "ChatPLC"} />
   );
 
   const frame = item.type === "monitor" ? (
@@ -839,10 +839,21 @@ function WorkGalleryItem({
     </div>
   ) : content;
 
-  return (
+  const container = (
     <div className="overflow-hidden rounded-[20px] bg-foreground md:rounded-[18px]">
       {media.type === "image" ? <MediaGhost ready={ready}>{frame}</MediaGhost> : frame}
     </div>
+  );
+
+  if (media.type !== "video" || !media.caption) return container;
+
+  return (
+    <figure>
+      {container}
+      <figcaption className="mt-2 text-center text-xs leading-4 text-balance text-subdued">
+        {media.caption}
+      </figcaption>
+    </figure>
   );
 }
 

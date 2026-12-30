@@ -8,10 +8,12 @@ type VideoProps = {
   width: number;
   height: number;
   alt?: string;
+  loop?: boolean;
 };
 
-export function WritingVideo({src, width, height, alt}: VideoProps) {
+export function WritingVideo({src, width, height, alt, loop = true}: VideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [ended, setEnded] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -45,7 +47,8 @@ export function WritingVideo({src, width, height, alt}: VideoProps) {
     const observer = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       if (inView) {
-        el.currentTime = 0;
+        if (el.ended) return;
+        if (el.loop) el.currentTime = 0;
         play();
       } else {
         el.pause();
@@ -70,7 +73,9 @@ export function WritingVideo({src, width, height, alt}: VideoProps) {
         width={width}
         height={height}
         muted
-        loop
+        loop={loop}
+        onEnded={() => setEnded(true)}
+        onPlay={() => setEnded(false)}
         playsInline
         controls={false}
         preload="none"
@@ -79,6 +84,18 @@ export function WritingVideo({src, width, height, alt}: VideoProps) {
         aria-label={alt || undefined}
         className="pointer-events-none block h-auto w-full"
       />
+      {ended && (
+        <button
+          type="button"
+          aria-label="Replay video"
+          onClick={() => void ref.current?.play().catch(() => setEnded(true))}
+          className="absolute right-3 bottom-3 grid size-9 cursor-pointer place-items-center rounded-full bg-black/65 text-white shadow-sm hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 4v6h6M3.5 10a9 9 0 1 1 .5 7" />
+          </svg>
+        </button>
+      )}
     </MediaGhost>
   );
 }
