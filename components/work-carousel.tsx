@@ -527,9 +527,6 @@ export function WorkCarousel({
                         const buttons = event.currentTarget.parentElement?.querySelectorAll("button");
                         buttons?.[next]?.focus({preventScroll: true});
                       }}
-                      onBlur={(event) => {
-                        delete event.currentTarget.dataset.galleryReturn;
-                      }}
                       onClick={() => setZoomedItem(item)}
                     >
                       <div
@@ -611,6 +608,7 @@ function WorkGallery({
     root.style.setProperty("--work-scrollbar-width", `${window.innerWidth - root.clientWidth}px`);
     root.style.setProperty("--work-page-top", `${-scrollY}px`);
     root.dataset.workLocked = "";
+    closeRef.current!.dataset.initialFocus = "";
     dialog.showModal();
 
     // Move the image and heading independently of the growing panel.
@@ -667,10 +665,7 @@ function WorkGallery({
       delete dialog.dataset.closing;
       scroller.style.removeProperty("overflow");
       dialog.close();
-      if (card) {
-        card.dataset.galleryReturn = "";
-        card.focus({preventScroll: true});
-      }
+      card?.focus({preventScroll: true});
 
       delete root.dataset.workLocked;
       root.style.removeProperty("--work-page-top");
@@ -684,26 +679,33 @@ function WorkGallery({
   async function requestClose() {
     const dialog = dialogRef.current!;
     if (dialog.hasAttribute("data-closing")) return;
+    const scroller = scrollRef.current!;
+    if (reduceMotion || scroller.scrollTop > 0) return onClose();
+
     const card = sectionRef.current?.querySelector("[data-gallery-source]");
     const device = card?.querySelector(".work-card");
     const caption = card?.querySelector("[data-work-caption]");
-    if (reduceMotion || !device || !caption) return onClose();
+    if (!device || !caption) return onClose();
 
     const subtitle = dialog.querySelector("#work-description");
+    const subtitleDuration = 120;
+    panelRef.current?.animate([{opacity: 0}], {
+      delay: subtitle ? subtitleDuration / 2 : 0,
+      duration: 140,
+      fill: "forwards",
+    });
     if (subtitle) {
       dialog.dataset.closing = "subtitle";
       const opacity = getComputedStyle(subtitle).opacity;
       await subtitle.animate([{opacity}, {opacity: 0}], {
-        duration: 120, easing: "ease-out", fill: "forwards",
+        duration: subtitleDuration, easing: "ease-out", fill: "forwards",
       }).finished;
       if (dialog.dataset.closing !== "subtitle") return;
     }
 
     const hero = heroRef.current!;
     const heading = captionRef.current!;
-    const scroller = scrollRef.current!;
-    // Capture the visible positions even if opening was interrupted or the
-    // gallery has scrolled. Removing clipping resets the scroll offset.
+    // Capture the visible positions even if opening was interrupted.
     const heroStart = hero.getBoundingClientRect();
     const headingStart = heading.getBoundingClientRect();
     dialog.dataset.closing = "return";
@@ -721,9 +723,7 @@ function WorkGallery({
     };
     returnToCard(hero, heroStart, device, true);
     returnToCard(heading, headingStart, caption, false).onfinish = onClose;
-    for (const element of [panelRef.current, closeRef.current]) {
-      element?.animate([{opacity: 0}], {duration: 140, fill: "forwards"});
-    }
+    closeRef.current?.animate([{opacity: 0}], {duration: 140, fill: "forwards"});
   }
 
   return (
@@ -751,7 +751,10 @@ function WorkGallery({
         ref={closeRef}
         type="button"
         aria-label="Close gallery"
-        className="absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-foreground text-ink shadow-sm ring-1 ring-border focus:outline-hidden focus-visible:ring-ink/25 hover:scale-105 active:scale-95 motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.22,.8,.35,1)] motion-safe:active:duration-125"
+        onBlur={(event) => {
+          delete event.currentTarget.dataset.initialFocus;
+        }}
+        className="absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-foreground text-ink shadow-sm ring-1 ring-border focus:outline-hidden focus-visible:not-data-initial-focus:ring-ink/25 hover:scale-105 active:scale-95 motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.22,.8,.35,1)] motion-safe:active:duration-125"
         onClick={requestClose}
       >
         <XMarkIcon className="size-5" />
