@@ -101,7 +101,7 @@
 
 /* Keep the back plate and glass on the same projected plane so their
    rounded edges stay joined, including at fractional zoom levels. */
-:global(.work-card) .screen::before {
+.screen::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -110,7 +110,7 @@
   transform: translateX(var(--back-shift, 0px));
 }
 
-:global(.work-card) .classic .screen::before {
+.classic .screen::before {
   border-radius: 0.85cqw;
   background: linear-gradient(#29292a, #0c0c0d);
 }
@@ -147,9 +147,16 @@
   border-radius: 0.65cqw;
 }
 
+/* WebKit can round an auto-sized cover to different pixel heights in
+   the dialog and the rotated scroll track, even at identical widths. */
+.bezel > img {
+  height: round(nearest, (100cqw - 2 * var(--bezel-width)) / var(--screen-aspect), 1px);
+}
+
 /* Only the top and left rails are visible in the gallery. Keep dark paint
    out from behind the screen where the outer crop is antialiased. */
-:global(.work-gallery-media) .stand {
+:global(.work-gallery-media) .stand,
+:global(.work-gallery-media) .screen::before {
   display: none;
 }
 
@@ -208,7 +215,8 @@
 }
 
 .classic .bezel {
-  padding: 2.6cqw 2.6cqw 4.3cqw;
+  --bezel-width: 2.6cqw;
+  padding-bottom: 4.3cqw;
   border-radius: 0.85cqw;
   background:
     linear-gradient(to top, #19191a, #252527 6%, #121213 6.2%, transparent 6.5%),
