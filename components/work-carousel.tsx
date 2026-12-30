@@ -869,7 +869,7 @@ function WorkCaption({item, modal = false}: {item: ScreenshotItem; modal?: boole
         </Title>
         {year ? (
           <p className="text-body-md font-medium text-ink/30">
-            {year}{item.date.end && `-${item.date.end}`}
+            {year}{item.date.end && `–${item.date.end}`}
           </p>
         ) : null}
       </div>

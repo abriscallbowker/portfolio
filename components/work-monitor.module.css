@@ -49,6 +49,15 @@
   position: relative;
   padding: var(--bezel-width);
   border-radius: 1.65cqw;
+  isolation: isolate;
+}
+
+.monitor:not(.classic) .bezel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background:
     radial-gradient(circle at 50% calc(var(--bezel-width) / 2), #33405a 0.12cqw, #030406 0.28cqw, #212124 0.43cqw, transparent 0.5cqw),
     linear-gradient(125deg, #202023, #09090a 38%, #101011);
@@ -65,6 +74,24 @@
 .bezel video {
   height: auto;
   border-radius: 0.65cqw;
+}
+
+/* Only the top and left rails are visible in the gallery. Keep dark paint
+   out from behind the screen where the outer crop is antialiased. */
+:global(.work-gallery-media) .stand {
+  display: none;
+}
+
+:global(.work-gallery-media) .bezel {
+  background: var(--background);
+}
+
+:global(.work-gallery-media) .bezel::before {
+  --rail: calc(var(--bezel-width) + 0.65cqw);
+  clip-path: polygon(
+    0 0, 100% 0, 100% var(--rail),
+    var(--bezel-width) var(--rail), var(--bezel-width) 100%, 0 100%
+  );
 }
 
 :global(.work-gallery-media) .bezel :is(img, video) {
