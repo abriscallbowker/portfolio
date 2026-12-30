@@ -5,14 +5,13 @@ import type {ScreenshotItem} from "@/lib/screenshot-media";
 import {AnimatePresence, motion} from "motion/react";
 import localFont from "next/font/local";
 import Image from "next/image";
-import {useEffect, useRef, useState, type RefObject} from "react";
+import {useEffect, useRef, useState} from "react";
 import wordmark from "./chatplc/wordmark.webp";
 
 const praxSans = localFont({src: "./prax-sans.ttf", weight: "400", preload: false});
 
-export function WorkLogo({brand, scrollRef}: {
+export function WorkLogo({brand}: {
   brand: NonNullable<ScreenshotItem["closingLogo"]>;
-  scrollRef: RefObject<HTMLDivElement | null>;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -20,9 +19,8 @@ export function WorkLogo({brand, scrollRef}: {
   const prism = brand === "Prism";
 
   useEffect(() => {
-    const root = scrollRef.current;
     const target = panel.current;
-    if (!root || !target || instant) return;
+    if (!target || instant) return;
 
     // Wait for the centered mark to clear the edge, then reset only once it leaves.
     const observer = new IntersectionObserver((entries) => {
@@ -30,10 +28,10 @@ export function WorkLogo({brand, scrollRef}: {
         if (intersectionRatio >= 0.65) setVisible(true);
         else if (intersectionRatio < 0.35) setVisible(false);
       }
-    }, {root, threshold: [0.35, 0.65]});
+    }, {threshold: [0.35, 0.65]});
     observer.observe(target);
     return () => observer.disconnect();
-  }, [scrollRef, instant]);
+  }, [instant]);
 
   return (
     <div

@@ -7,16 +7,6 @@
   --base-depth: 16cqw;
 }
 
-:global(.work-card) .monitor {
-  pointer-events: none;
-}
-
-:global(.work-card) :is(.screen, .hardware, .post, .surface, .face) {
-  pointer-events: auto;
-}
-
-/* Project each face from the monitor centre. Nested preserve-3d layers
-   can get flattened or clipped inside the rotated native scroller. */
 .base {
   --placement: var(--view) translate3d(calc(-0.5 * var(--base-width)), 34.6cqw, 3cqw);
 }
@@ -148,7 +138,7 @@
 }
 
 /* WebKit can round an auto-sized cover to different pixel heights in
-   the dialog and the rotated scroll track, even at identical widths. */
+   the project page and the work list, even at identical widths. */
 .bezel > img {
   height: round(nearest, (100cqw - 2 * var(--bezel-width)) / var(--screen-aspect), 1px);
 }

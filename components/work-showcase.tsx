@@ -73,7 +73,7 @@ export default function WorkShowcase({ brand }: { brand: ShowcaseBrand }) {
   const tab = tabs[selected];
   const showcase = useRef<HTMLDivElement>(null);
   const inView = useInView(showcase, { amount: 0.25 });
-  const [pageHidden, setPageHidden] = useState(() => document.hidden);
+  const [pageHidden, setPageHidden] = useState(() => typeof document !== "undefined" && document.hidden);
   useEffect(() => {
     const updateVisibility = () => setPageHidden(document.hidden);
     document.addEventListener("visibilitychange", updateVisibility);

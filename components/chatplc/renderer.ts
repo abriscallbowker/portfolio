@@ -53,7 +53,6 @@ export async function createDeviceScene(canvas: HTMLCanvasElement) {
   };
 }
 
-// Share one canvas between the carousel and gallery cover.
 export async function createDeviceRenderer() {
   const canvas = document.createElement("canvas");
   const device = await createDeviceScene(canvas);

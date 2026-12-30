@@ -1,10 +1,6 @@
-import {WorkCarousel} from "@/components/work-carousel";
+import {WorkList} from "@/components/work-list";
 import {work} from "@/content/work";
 
 export default function WorkPage() {
-  return (
-    <div className="w-full">
-      <WorkCarousel items={work} />
-    </div>
-  );
+  return <WorkList groups={work} />;
 }
