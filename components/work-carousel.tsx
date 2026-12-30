@@ -50,6 +50,7 @@ type LayoutOpts = {
   md: boolean;
   maxHeight: number;
   containerWidth: number;
+  startInset: number;
 };
 
 type CardSize = {
@@ -107,17 +108,18 @@ function itemSize(item: ScreenshotItem, opts: LayoutOpts): CardSize {
 }
 
 function layoutCards(items: ScreenshotItem[], gap: number, opts: LayoutOpts) {
-  let cursor = 0;
+  let cursor = opts.startInset - opts.containerWidth / 2;
   return items.map((item, index) => {
     const size = itemSize(item, opts);
-    if (index === 0) cursor = -size.width / 2;
-    const offset = cursor + size.width / 2;
+    // The first snap aligns the image with the tabs. Later snaps centre it.
+    const centre = cursor + size.width / 2;
+    const offset = index === 0 ? 0 : centre;
     cursor += size.width + gap;
     // The native snap slot is wider than the visible device on phones.
     const faceWidth = size.height * deviceAspect(item);
     const chatplc = item.hardware === "chatplc";
     const thickness = item.type === "mobile" ? 0.14 : chatplc ? 0.03 : item.type === "monitor" ? 0.019 : 0;
-    return {...size, offset, faceWidth, chatplc, thickness: thickness * faceWidth};
+    return {...size, centre, offset, faceWidth, chatplc, thickness: thickness * faceWidth};
   });
 }
 
@@ -157,15 +159,17 @@ function projectCard(card: CarouselCard, dx: number, radius: number) {
 }
 
 function projectTrack(cards: CarouselCard[], position: number, radius: number, gap: number) {
-  const origin = Math.max(0, Math.min(position, cards[cards.length - 1].offset));
-  const end = cards.findIndex((card) => card.offset >= origin);
+  const scroll = Math.max(0, Math.min(position, cards[cards.length - 1].offset));
+  const end = cards.findIndex((card) => card.offset >= scroll);
   const start = Math.max(0, end - 1);
   const span = cards[end].offset - cards[start].offset;
-  const t = span > 0 ? (origin - cards[start].offset) / span : 0;
+  const t = span > 0 ? (scroll - cards[start].offset) / span : 0;
+  // Move the whole arc from the first card's centre to the viewport centre.
+  const origin = cards[start].centre * (1 - t) + cards[end].centre * t;
 
   // Turning changes a card's visible width, which moves its neighbours.
   // Solve for the centres on the arc using only the cached layout.
-  const centres = cards.map((card) => card.offset - origin);
+  const centres = cards.map((card) => card.centre - origin);
   for (let pass = 0; pass < 8; pass++) {
     let cursor = 0;
     const packed = cards.map((card, i) => {
@@ -187,7 +191,7 @@ function projectTrack(cards: CarouselCard[], position: number, radius: number, g
   const trackHeight = Math.max(...cards.map((card) => card.height));
   return cards.map((card, i) => {
     const {angle, scale, depth, backShift} = projectCard(card, centres[i], radius);
-    const x = centres[i] - (card.offset - origin);
+    const x = centres[i] - (card.centre - origin);
     // Project all devices around the same horizon so their bases follow
     // one curve even when a phone sits next to a much taller monitor.
     const dy = (trackHeight - card.height) / 2;
@@ -201,7 +205,7 @@ function projectTrack(cards: CarouselCard[], position: number, radius: number, g
 let lastMdCardHeight: number | null = null;
 // Same idea for wide devices on mobile, whose width (and therefore height)
 // depends on a measured container width that is 0 on the first paint.
-let lastTrackWidth = 0;
+let lastTrackSize = {containerWidth: 0, startInset: 16};
 
 function useCarouselBudget(
   md: boolean,
@@ -304,7 +308,7 @@ export function WorkCarousel({
     ? initialActiveId
     : items[0]?.id;
   const [activeId, setActiveId] = useState(requestedActiveId ?? null);
-  const [containerWidth, setContainerWidth] = useState(lastTrackWidth);
+  const [trackSize, setTrackSize] = useState(lastTrackSize);
   const [zoomedItem, setZoomedItem] = useState<ScreenshotItem | null>(null);
   const renderer = useDeviceRenderer(items.some((item) => item.hardware === "chatplc"));
   const sectionRef = useRef<HTMLElement>(null);
@@ -315,21 +319,27 @@ export function WorkCarousel({
   const maxCardHeight = useCarouselBudget(md, items.length > 0 && !zoomedItem, sectionRef);
   const gap = cardGap(md);
   const cards = useMemo(
-    () => layoutCards(items, gap, {md, maxHeight: maxCardHeight, containerWidth}),
-    [containerWidth, gap, items, maxCardHeight, md],
+    () => layoutCards(items, gap, {md, maxHeight: maxCardHeight, ...trackSize}),
+    [trackSize, gap, items, maxCardHeight, md],
   );
 
   useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
+    const tabs = document.querySelector("[data-carousel-anchor]");
     const update = () => {
-      lastTrackWidth = el.clientWidth;
-      setContainerWidth(lastTrackWidth);
+      const containerWidth = el.clientWidth;
+      const startInset = tabs ? tabs.getBoundingClientRect().left - el.getBoundingClientRect().left : 16;
+      const next = {containerWidth, startInset};
+      lastTrackSize = next;
+      setTrackSize((prev) => prev.containerWidth === containerWidth && prev.startInset === startInset
+        ? prev : next);
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
+    if (tabs) observer.observe(tabs);
     return () => observer.disconnect();
   }, []);
 
@@ -598,7 +608,7 @@ export function WorkCarousel({
                   style={{
                     gap,
                     paddingBlock: TRACK_PADDING / 2,
-                    paddingInlineStart: `calc(50% - ${cards[0].width / 2}px)`,
+                    paddingInlineStart: trackSize.startInset,
                     paddingInlineEnd: `calc(50% - ${cards[cards.length - 1].width / 2}px)`,
                   }}
                 >
@@ -611,8 +621,11 @@ export function WorkCarousel({
                       aria-current={activeId === item.id ? "true" : undefined}
                       aria-haspopup={activeId === item.id ? "dialog" : undefined}
                       aria-label={item.title}
-                      className="work-card-slot pointer-events-none relative shrink-0 cursor-pointer snap-center bg-transparent p-0"
-                      style={{width: cards[index].width}}
+                      className="work-card-slot pointer-events-none relative shrink-0 cursor-pointer snap-center bg-transparent p-0 first:snap-start"
+                      style={{
+                        width: cards[index].width,
+                        scrollMarginInlineStart: index === 0 ? trackSize.startInset : undefined,
+                      }}
                       onFocus={(event) => {
                         // Dialog focus restoration can briefly revisit the previous card.
                         if (!zoomedItem && activeId !== item.id && event.currentTarget.matches(":focus-visible")) {
