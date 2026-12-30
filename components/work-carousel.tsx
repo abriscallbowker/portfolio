@@ -1,14 +1,13 @@
 "use client";
 
+import {MediaGhost} from "@/components/media-ghost";
 import {WritingVideo} from "@/components/writing-video";
 import {XMarkIcon} from "@heroicons/react/24/outline";
-import {snappySpring} from "@/lib/motion";
 import {useMediaQuery, usePrefersReducedMotion} from "@/lib/use-media-query";
 import {
   PHONE_ASPECT,
   type ScreenshotItem,
 } from "@/lib/screenshot-media";
-import {AnimatePresence, motion} from "motion/react";
 import Image from "next/image";
 import {
   useCallback,
@@ -22,6 +21,7 @@ import {
   type RefObject,
 } from "react";
 import {MONITOR_ASPECT, WorkMonitor} from "./work-monitor";
+import {ChatPLCConnection} from "./chatplc/connection";
 import type {DeviceRenderer} from "./chatplc/renderer";
 
 const MD_QUERY = "(min-width: 810px)";
@@ -29,15 +29,19 @@ const DRAG_CLICK_THRESHOLD = 8;
 const WHEEL_IDLE_MS = 100;
 const LAPTOP_ASPECT = 16 / 10;
 const CHATPLC_SCALE = 0.9;
+const PHONE_SLOT_SCALE = 0.85;
+const PHONE_SCALE = 0.64;
 const TRACK_PADDING = 56;
+const CAPTION_HEIGHT = 56;
 const MIN_CARD_HEIGHT = 140;
 const MOBILE_DEVICE_INSET = 64;
-const CAPTION_RESERVE = 128;
+const DESKTOP_CLEARANCE = 160;
 
 type LayoutOpts = {
   md: boolean;
   maxHeight: number;
   containerWidth: number;
+  startInset: number;
 };
 
 type CardSize = {
@@ -51,10 +55,6 @@ function idealHeight(md: boolean) {
 
 function cardGap(md: boolean) {
   return md ? 56 : 16;
-}
-
-function bottomClearance(md: boolean) {
-  return md ? 88 : 24;
 }
 
 function deviceAspect(item: ScreenshotItem) {
@@ -88,24 +88,27 @@ function itemSize(item: ScreenshotItem, opts: LayoutOpts): CardSize {
   const widthCap = !opts.md && item.type !== "mobile" && opts.containerWidth > MOBILE_DEVICE_INSET
     ? opts.containerWidth - MOBILE_DEVICE_INSET
     : Infinity;
-  const scale = item.hardware === "chatplc" ? CHATPLC_SCALE : 1;
+  const scale = item.type === "mobile" ? PHONE_SLOT_SCALE
+    : item.hardware === "chatplc" ? CHATPLC_SCALE : 1;
   const height = Math.min(heightCap, widthCap / aspect) * scale;
-  return {width: height * aspect, height};
+  // Keep the phone's horizontal space while scaling the device inside it.
+  return {width: height * aspect, height: item.type === "mobile" ? height * PHONE_SCALE : height};
 }
 
 function layoutCards(items: ScreenshotItem[], gap: number, opts: LayoutOpts) {
-  let cursor = 0;
-  return items.map((item) => {
+  // The first project starts at the tabs. Later projects snap to the centre.
+  let cursor = opts.startInset;
+  return items.map((item, index) => {
     const size = itemSize(item, opts);
-    const center = cursor + size.width / 2;
+    const offset = index === 0 ? 0 : cursor + (size.width - opts.containerWidth) / 2;
     cursor += size.width + gap;
-    return {...size, center};
+    return {...size, offset};
   });
 }
 
-function closestCard(cards: {center: number}[], position: number) {
+function closestCard(cards: {offset: number}[], position: number) {
   return cards.reduce((best, card, index) =>
-    Math.abs(card.center - position) < Math.abs(cards[best].center - position) ? index : best,
+    Math.abs(card.offset - position) < Math.abs(cards[best].offset - position) ? index : best,
   0);
 }
 
@@ -114,7 +117,7 @@ function closestCard(cards: {center: number}[], position: number) {
 let lastMdCardHeight: number | null = null;
 // Same idea for wide devices on mobile, whose width (and therefore height)
 // depends on a measured container width that is 0 on the first paint.
-let lastContainerWidth = 0;
+let lastTrackSize = {containerWidth: 0, startInset: 16};
 
 function useCarouselBudget(
   md: boolean,
@@ -148,8 +151,7 @@ function useCarouselBudget(
       const top = anchor
         ? anchor.getBoundingClientRect().bottom + window.scrollY + gap
         : section.getBoundingClientRect().top + window.scrollY;
-      const available =
-        viewportBottom - top - CAPTION_RESERVE - bottomClearance(md);
+      const available = viewportBottom - top - DESKTOP_CLEARANCE - CAPTION_HEIGHT;
       const next = Math.max(
         MIN_CARD_HEIGHT,
         Math.min(idealHeight(md), available - TRACK_PADDING),
@@ -218,7 +220,7 @@ export function WorkCarousel({
     ? initialActiveId
     : items[0]?.id;
   const [activeId, setActiveId] = useState(requestedActiveId ?? null);
-  const [containerWidth, setContainerWidth] = useState(lastContainerWidth);
+  const [trackSize, setTrackSize] = useState(lastTrackSize);
   const [zoomedItem, setZoomedItem] = useState<ScreenshotItem | null>(null);
   const renderer = useDeviceRenderer(items.some((item) => item.hardware === "chatplc"));
   const sectionRef = useRef<HTMLElement>(null);
@@ -230,41 +232,45 @@ export function WorkCarousel({
   const maxCardHeight = useCarouselBudget(md, items.length > 0 && !zoomedItem, sectionRef);
   const gap = cardGap(md);
   const cards = useMemo(
-    () => layoutCards(items, gap, {md, maxHeight: maxCardHeight, containerWidth}),
-    [containerWidth, gap, items, maxCardHeight, md],
+    () => layoutCards(items, gap, {md, maxHeight: maxCardHeight, ...trackSize}),
+    [trackSize, gap, items, maxCardHeight, md],
   );
-  const active = items.find((item) => item.id === activeId) ?? items[0] ?? null;
 
   useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
+    const tabs = document.querySelector("[data-carousel-anchor]");
     const update = () => {
-      lastContainerWidth = el.clientWidth;
-      setContainerWidth(el.clientWidth);
+      const containerWidth = el.clientWidth;
+      const startInset = tabs ? tabs.getBoundingClientRect().left - el.getBoundingClientRect().left : 16;
+      const next = {containerWidth, startInset};
+      lastTrackSize = next;
+      setTrackSize((prev) => prev.containerWidth === containerWidth && prev.startInset === startInset
+        ? prev : next);
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
+    if (tabs) observer.observe(tabs);
     return () => observer.disconnect();
   }, []);
 
-  // The first card's centre sits halfway across the viewport at scrollLeft 0.
-  const centerCard = useCallback((index: number, behavior: ScrollBehavior) => {
+  const scrollToCard = useCallback((index: number, behavior: ScrollBehavior) => {
     if (!cards[index]) return;
     containerRef.current?.scrollTo({
-      left: cards[index].center - cards[0].center,
+      left: cards[index].offset,
       behavior,
     });
   }, [cards]);
 
-  // Keep the selected project centred after resizing or closing its gallery.
+  // Restore the selected snap point after resizing or closing the gallery.
   useLayoutEffect(() => {
     pendingGallery.current = null;
     const current = containerRef.current?.querySelector<HTMLButtonElement>("[aria-current=true]");
     const index = items.findIndex((item) => item.id === current?.dataset.id);
-    if (index >= 0) centerCard(index, "instant");
-  }, [centerCard, items, zoomedItem]);
+    if (index >= 0) scrollToCard(index, "instant");
+  }, [scrollToCard, items, zoomedItem]);
 
   useLayoutEffect(() => {
     const host = sectionRef.current?.querySelector<HTMLElement>("[data-hardware]");
@@ -301,18 +307,18 @@ export function WorkCarousel({
       }
       timer = undefined;
       scrollingVertical = false;
-      const position = viewport.scrollLeft + cards[0].center;
+      const position = viewport.scrollLeft;
       const distance = position - start;
       let target = closestCard(cards, position);
       // A single wheel notch can be shorter than half a monitor's width.
-      if (Math.abs(cards[target].center - start) < 1 && Math.abs(distance) >= 40) {
+      if (Math.abs(cards[target].offset - start) < 1 && Math.abs(distance) >= 40) {
         target += Math.sign(distance);
       }
-      if (!cards[target] || Math.abs(cards[target].center - position) < 1) {
+      if (!cards[target] || Math.abs(cards[target].offset - position) < 1) {
         restoreSnap();
         return;
       }
-      centerCard(target, reduceMotion ? "instant" : "smooth");
+      scrollToCard(target, reduceMotion ? "instant" : "smooth");
       // Restoring mandatory snapping mid-scroll can jump back to the old card.
       // Also handle browsers without scrollend.
       restoreTimer = window.setTimeout(restoreSnap, 700);
@@ -329,19 +335,24 @@ export function WorkCarousel({
 
     // Mirror only the in-range travel. Safari also reports the elastic
     // distance in scrollTop/scrollLeft, which belongs to the gesture alone.
-    const syncVertical = () => {
-      if (scrollingVertical) return;
-      const left = viewport.scrollLeft;
-      const top = left >= horizontalEnd ? verticalEnd : Math.max(0, left);
-      if (vertical.scrollTop !== top) vertical.scrollTop = top;
-    };
+    const inRange = (position: number, end: number) => Math.min(end, Math.max(0, position));
 
-    const syncHorizontal = () => {
+    const onVerticalScroll = () => {
       if (!scrollingVertical) return;
       const top = vertical.scrollTop;
       const left = top >= verticalEnd ? horizontalEnd : Math.max(0, top);
-      if (viewport.scrollLeft !== left) viewport.scrollLeft = left;
+      if (inRange(viewport.scrollLeft, horizontalEnd) !== left) viewport.scrollLeft = left;
       scheduleSettle();
+    };
+
+    const onHorizontalScroll = () => {
+      // The horizontal snap can keep moving after the wheel changes axis.
+      // Keep the vertical gesture in control until it settles.
+      if (scrollingVertical) return onVerticalScroll();
+      const left = viewport.scrollLeft;
+      const top = left >= horizontalEnd ? verticalEnd : Math.max(0, left);
+      // A late snap event at the same edge must not reset a native bounce.
+      if (inRange(vertical.scrollTop, verticalEnd) !== top) vertical.scrollTop = top;
     };
 
     const onWheel = (event: WheelEvent) => {
@@ -357,7 +368,7 @@ export function WorkCarousel({
       scrollingVertical = event.composedPath().includes(vertical);
       if (timer === undefined) {
         window.clearTimeout(restoreTimer);
-        start = viewport.scrollLeft + cards[0].center;
+        start = viewport.scrollLeft;
       }
 
       const outward = event.deltaY < 0
@@ -373,21 +384,21 @@ export function WorkCarousel({
       scheduleSettle();
     };
 
-    syncVertical();
-    vertical.addEventListener("scroll", syncHorizontal);
-    viewport.addEventListener("scroll", syncVertical);
+    onHorizontalScroll();
+    vertical.addEventListener("scroll", onVerticalScroll);
+    viewport.addEventListener("scroll", onHorizontalScroll);
     window.addEventListener("wheel", onWheel, {passive: true});
     viewport.addEventListener("pointerdown", restoreSnap);
     viewport.addEventListener("scrollend", onScrollEnd);
     return () => {
-      vertical.removeEventListener("scroll", syncHorizontal);
-      viewport.removeEventListener("scroll", syncVertical);
+      vertical.removeEventListener("scroll", onVerticalScroll);
+      viewport.removeEventListener("scroll", onHorizontalScroll);
       window.removeEventListener("wheel", onWheel);
       viewport.removeEventListener("pointerdown", restoreSnap);
       viewport.removeEventListener("scrollend", onScrollEnd);
       restoreSnap();
     };
-  }, [cards, centerCard, desktop, reduceMotion, zoomedItem]);
+  }, [cards, scrollToCard, desktop, reduceMotion, zoomedItem]);
 
   // Touch and horizontal trackpad gestures use native scrolling directly.
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -422,15 +433,15 @@ export function WorkCarousel({
   const openProject = (index: number) => {
     const viewport = containerRef.current;
     if (!viewport) return;
-    const offset = cards[index].center - cards[0].center;
+    const offset = cards[index].offset;
     if (reduceMotion || Math.abs(viewport.scrollLeft - offset) < 1) {
-      centerCard(index, "instant");
+      scrollToCard(index, "instant");
       setActiveId(items[index].id);
       setZoomedItem(items[index]);
       return;
     }
     pendingGallery.current = index;
-    centerCard(index, "smooth");
+    scrollToCard(index, "smooth");
   };
 
   if (items.length === 0) {
@@ -452,8 +463,8 @@ export function WorkCarousel({
         <div
           className="work-carousel w-full"
           style={{
-            "--track-height": `${Math.max(...cards.map((card) => card.height)) + TRACK_PADDING}px`,
-            "--track-travel": `${cards[cards.length - 1].center - cards[0].center}px`,
+            "--track-height": `${Math.max(...cards.map((card) => card.height)) + TRACK_PADDING + CAPTION_HEIGHT}px`,
+            "--track-travel": `${cards[cards.length - 1].offset}px`,
           } as CSSProperties}
         >
           <div ref={verticalRef} className="work-vertical" tabIndex={-1}>
@@ -463,12 +474,12 @@ export function WorkCarousel({
                 className="work-viewport relative mx-auto w-full cursor-grab select-none active:cursor-grabbing"
                 onScroll={(event) => {
                   if (zoomedItem) return;
-                  const position = event.currentTarget.scrollLeft + cards[0].center;
+                  const position = event.currentTarget.scrollLeft;
                   const item = items[closestCard(cards, position)];
                   if (item.id !== activeId) setActiveId(item.id);
                   // Open on arrival even in browsers without a scrollend event.
                   const index = pendingGallery.current;
-                  if (index !== null && Math.abs(position - cards[index].center) < 1) {
+                  if (index !== null && Math.abs(position - cards[index].offset) < 1) {
                     pendingGallery.current = null;
                     setZoomedItem(items[index]);
                   }
@@ -484,7 +495,7 @@ export function WorkCarousel({
                   style={{
                     gap,
                     paddingBlock: TRACK_PADDING / 2,
-                    paddingInlineStart: `calc(50% - ${cards[0].width / 2}px)`,
+                    paddingInlineStart: trackSize.startInset,
                     paddingInlineEnd: `calc(50% - ${cards[cards.length - 1].width / 2}px)`,
                   }}
                 >
@@ -496,11 +507,14 @@ export function WorkCarousel({
                       aria-current={activeId === item.id ? "true" : undefined}
                       aria-haspopup="dialog"
                       aria-label={item.title}
-                      className="work-card-slot relative shrink-0 cursor-pointer snap-center bg-transparent p-0"
-                      style={{height: cards[index].height, width: cards[index].width}}
+                      className="work-card-slot relative flex shrink-0 cursor-pointer snap-center flex-col items-center bg-transparent p-0 first:snap-start"
+                      style={{
+                        width: cards[index].width,
+                        scrollMarginInlineStart: index === 0 ? trackSize.startInset : undefined,
+                      }}
                       onFocus={(event) => {
                         if (event.currentTarget.matches(":focus-visible") && activeId !== item.id) {
-                          centerCard(index, reduceMotion ? "instant" : "smooth");
+                          scrollToCard(index, reduceMotion ? "instant" : "smooth");
                         }
                       }}
                       onKeyDown={(event) => {
@@ -519,8 +533,14 @@ export function WorkCarousel({
                       }}
                       onClick={() => openProject(index)}
                     >
-                      <div className="work-card size-full">
+                      <div
+                        className="work-card"
+                        style={{height: cards[index].height, aspectRatio: deviceAspect(item)}}
+                      >
                         <WorkDevice item={item} eager={index === 0} />
+                      </div>
+                      <div className="flex w-max items-end" style={{height: CAPTION_HEIGHT}}>
+                        <WorkCaption item={item} />
                       </div>
                     </button>
                   ))}
@@ -528,25 +548,6 @@ export function WorkCarousel({
               </div>
             </div>
           </div>
-        </div>
-
-        <div className="site-column w-full px-4 pt-6" aria-live="polite">
-          {/* Discard any outgoing caption when the gallery opens, and return
-              to the selected caption without replaying its entrance. */}
-          <AnimatePresence mode="wait" initial={false} key={zoomedItem ? "gallery" : "carousel"}>
-            {active ? (
-              <motion.div
-                data-work-caption=""
-                key={active.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                transition={snappySpring}
-              >
-                <WorkCaption item={active} />
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
         </div>
       </section>
       {zoomedItem && (
@@ -577,7 +578,6 @@ function WorkGallery({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
-  const captionRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -597,7 +597,6 @@ function WorkGallery({
     const scroller = scrollRef.current!;
     const section = sectionRef.current;
     const cover = section?.querySelector<HTMLElement>("[aria-current=true] .work-card");
-    const caption = section?.querySelector<HTMLElement>("[data-work-caption]");
     // Save the page position before pinning the body or moving focus.
     const {scrollX, scrollY} = window;
     const root = document.documentElement;
@@ -630,30 +629,21 @@ function WorkGallery({
         ],
         timing,
       ));
-      scroller.dataset.entering = "";
-      panel.onfinish = () => {
-        delete scroller.dataset.entering;
-      };
-
-      function moveFrom(source: HTMLElement | null | undefined, target: HTMLElement) {
-        if (!source) return;
-        const from = source.getBoundingClientRect();
-        const to = target.getBoundingClientRect();
-        if (!to.width) return;
+      const hero = heroRef.current!;
+      if (cover && hero.offsetWidth) {
+        const from = cover.getBoundingClientRect();
+        const to = hero.getBoundingClientRect();
         const x = from.left + from.width / 2 - to.left - to.width / 2;
         const y = from.top + from.height / 2 - to.top - to.height / 2;
-        const scale = target === heroRef.current ? from.width / to.width : 1;
-        animations.push(target.animate(
+        const scale = from.width / to.width;
+        animations.push(hero.animate(
           [{transform: `translate(${x}px, ${y}px) scale(${scale})`}, {transform: "none"}],
           timing,
         ));
       }
-      moveFrom(cover, heroRef.current!);
-      moveFrom(caption, captionRef.current!);
     }
     return () => {
       animations.forEach((animation) => animation.cancel());
-      delete scroller.dataset.entering;
       // Stop any remaining gallery momentum before returning focus.
       scroller.scrollTo({top: scroller.scrollTop, behavior: "instant"});
       dialog.close();
@@ -697,10 +687,10 @@ function WorkGallery({
         ref={closeRef}
         type="button"
         aria-label="Close gallery"
-        className="absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-foreground text-ink shadow-sm ring-1 ring-border hover:bg-inset focus:outline-hidden focus-visible:ring-ink/25"
+        className="group absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-foreground text-ink shadow-sm ring-1 ring-border focus:outline-hidden focus-visible:ring-ink/25"
         onClick={onClose}
       >
-        <XMarkIcon className="size-5" />
+        <XMarkIcon className="size-5 group-hover:scale-120 motion-safe:transition-transform motion-safe:duration-150" />
       </button>
       <div
         ref={scrollRef}
@@ -719,74 +709,94 @@ function WorkGallery({
               width: wideGallery ? "100%" : `${deviceAspect(item) * 54}dvh`,
             }}
           >
-            <WorkDevice item={item} sizes={wideGallery ? gallerySizes : undefined} />
+            <WorkDevice item={item} sizes={wideGallery ? gallerySizes : undefined} eager />
           </div>
         </div>
-        <div ref={captionRef} className="my-6">
-          <WorkCaption item={item} titleId="work-title" descriptionId="work-description" />
+        <div className="my-6">
+          <WorkCaption item={item} modal />
         </div>
         <div className="work-gallery-media flex flex-col gap-4 md:gap-6">
-          {item.gallery.map((media) => {
-            const content = media.type === "image" ? (
-              <Image
-                src={media.src}
-                alt={media.alt ?? item.title}
-                sizes={gallerySizes}
-                className="block h-auto w-full"
-              />
-            ) : (
-              <WritingVideo {...media} />
-            );
-
-            return (
-              <div
-                key={media.type === "image" ? media.src.src : media.src}
-                className="overflow-hidden rounded-[20px] bg-foreground md:rounded-[18px]"
-              >
-                {item.type === "monitor" ? (
-                  <div className="relative aspect-[17/10] bg-inset">
-                    <div
-                      className="absolute top-[7%] left-[6%] w-full"
-                      style={{aspectRatio: MONITOR_ASPECT}}
-                    >
-                      <WorkMonitor>{content}</WorkMonitor>
-                    </div>
-                  </div>
-                ) : content}
-              </div>
-            );
-          })}
+          {item.gallery.map((media, index) => (
+            <WorkGalleryItem
+              key={media.type === "image" ? media.src.src : media.src}
+              item={item}
+              media={media}
+              sizes={gallerySizes}
+              first={index === 0}
+            />
+          ))}
         </div>
       </div>
     </dialog>
   );
 }
 
-function WorkCaption({
+function WorkGalleryItem({
   item,
-  titleId,
-  descriptionId,
+  media,
+  sizes,
+  first,
 }: {
   item: ScreenshotItem;
-  titleId?: string;
-  descriptionId?: string;
+  media: ScreenshotItem["gallery"][number];
+  sizes: string;
+  first: boolean;
 }) {
+  const [ready, setReady] = useState(false);
+  const connection = media.type === "video" && media.presentation === "chatplc-connection";
+  const content = media.type === "image" ? (
+    <Image
+      src={media.src}
+      alt={media.alt ?? item.title}
+      sizes={sizes}
+      loading={first ? "eager" : "lazy"}
+      ref={(image) => {
+        // A cached image can be complete before the load event fires.
+        if (image?.complete && image.naturalWidth) setReady(true);
+      }}
+      onLoad={() => setReady(true)}
+      onError={() => setReady(true)}
+      className="block h-auto w-full"
+    />
+  ) : connection ? (
+    <ChatPLCConnection {...media} />
+  ) : (
+    <WritingVideo {...media} />
+  );
+
+  const frame = item.type === "monitor" && !connection ? (
+    <div className="relative aspect-[17/10] bg-inset">
+      <div className="absolute top-[7%] left-[6%] w-full" style={{aspectRatio: MONITOR_ASPECT}}>
+        <WorkMonitor>{content}</WorkMonitor>
+      </div>
+    </div>
+  ) : content;
+
+  return (
+    <div className="overflow-hidden rounded-[20px] bg-foreground md:rounded-[18px]">
+      {media.type === "image" ? <MediaGhost ready={ready}>{frame}</MediaGhost> : frame}
+    </div>
+  );
+}
+
+function WorkCaption({item, modal = false}: {item: ScreenshotItem; modal?: boolean}) {
   const year = item.date.year;
+  const Title = modal ? "h2" : "span";
 
   return (
     <div className="flex flex-col gap-2 text-center">
       <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
-        <h2 id={titleId} className="text-body-md font-medium text-ink">
+        <Title id={modal ? "work-title" : undefined} className="text-body-md font-medium text-ink">
           {item.title}
-        </h2>
+        </Title>
         {year ? (
           <p className="text-body-md font-medium text-ink/30">
             {year}{item.date.end && `-${item.date.end}`}
           </p>
         ) : null}
       </div>
-      {item.description ? (
-        <p id={descriptionId} className="text-body-sm text-subdued">
+      {modal && item.description ? (
+        <p id="work-description" className="text-body-sm text-subdued">
           {item.description}
         </p>
       ) : null}
@@ -837,6 +847,9 @@ function WorkMedia({
   if (!image) return null;
 
   const { src, width, height } = image;
+  // Both monitor covers are small lossless WebPs. Reuse the decoded carousel
+  // image at dialog size so the opening animation never waits for a new URL.
+  const monitor = item.type === "monitor";
   // A rectangular placeholder shows through the transparent phone corners.
   const blur = item.type !== "mobile" && Boolean(image.blurDataURL) && !loadedImageSrcs.has(src);
 
@@ -847,7 +860,8 @@ function WorkMedia({
       width={width}
       height={height}
       draggable={false}
-      loading={eager ? "eager" : "lazy"}
+      unoptimized={monitor}
+      loading={monitor || eager ? "eager" : "lazy"}
       decoding="sync"
       placeholder={blur ? "blur" : "empty"}
       blurDataURL={blur ? image.blurDataURL : undefined}

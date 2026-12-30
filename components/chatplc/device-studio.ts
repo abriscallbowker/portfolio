@@ -72,6 +72,7 @@ export function createDeviceStudio({
   const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
   const shadowMaterial = new THREE.MeshBasicMaterial({
     map: shadowTexture,
+    opacity: 0.65,
     transparent: true,
     depthWrite: false,
     toneMapped: false,

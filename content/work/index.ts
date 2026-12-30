@@ -7,6 +7,7 @@ import prismLibrary from "./prism-library.webp";
 import prismWorkflow from "./prism-workflow.webp";
 import prismDataFeeds from "./prism-data-feeds.webp";
 import chatplc from "./chatplc.webp";
+import chatplcDark from "./chatplc-dark.webp";
 import caura from "./caura.png";
 
 import type {Article} from "@/lib/writing";
@@ -50,7 +51,7 @@ export const work: ScreenshotItem[] = [
       {
         type: "image",
         src: prismTeam,
-        alt: "The melt shop team discusses energy use and records a ladle delay in the shift log.",
+        alt: "The melt shop team chat with Prism highlighted in the @mention menu above the message field.",
       },
       {
         type: "image",
@@ -85,7 +86,35 @@ export const work: ScreenshotItem[] = [
     hardware: "chatplc",
     date: {year: 2026},
     description: "Local AI for debugging industrial equipment.",
-    gallery: [],
+    gallery: [
+      {
+        type: "video",
+        presentation: "chatplc-connection",
+        src: "/videos/chatplc/connect.0163df7a8502.mp4",
+        width: 1632,
+        height: 960,
+        alt: "The ChatPLC device turns to show an Ethernet cable plugging into its rear network port.",
+      },
+      {
+        type: "image",
+        src: chatplcDark,
+        alt: "ChatPLC’s new chat screen in dark mode.",
+      },
+      {
+        type: "video",
+        src: "/videos/chatplc/setup.b116114d4cf2.mp4",
+        width: 2000,
+        height: 1108,
+        alt: "ChatPLC connects to a ControlLogix PLC and displays live values for six cooling system tags.",
+      },
+      {
+        type: "video",
+        src: "/videos/chatplc/debug.de3dbca48a36.mp4",
+        width: 2000,
+        height: 1108,
+        alt: "ChatPLC traces the ladder logic and explains why cooling failed after the standby pump started.",
+      },
+    ],
     image: chatplc,
     alt: "ChatPLC’s new chat screen with the local AI device in front of the monitor.",
   },

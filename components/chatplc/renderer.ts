@@ -4,10 +4,8 @@ import {createDeviceStudio} from "./device-studio";
 import icon from "./icon.svg";
 import wordmark from "./wordmark.webp";
 
-// One canvas moves between the carousel and gallery.
-// The model, materials and lighting come from TownSquare's ChatPLC studio.
-export async function createDeviceRenderer() {
-  const canvas = document.createElement("canvas");
+// Share the model, decals and studio lighting across both camera views.
+export async function createDeviceScene(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("webgl2", {alpha: true, antialias: true});
   if (!context) return null;
 
@@ -17,12 +15,10 @@ export async function createDeviceRenderer() {
     loader.loadAsync(wordmark.src),
   ]);
   const renderer = new THREE.WebGLRenderer({canvas, context, alpha: true, antialias: true});
-  renderer.setSize(432, 576, false);
   renderer.setClearColor(0, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(10, 0.75, 0.1, 500);
-  const {caseGroup, dimensions, materials, textures, frontMark, sideWordmark} = createChatPLCDevice();
+  const {caseGroup, dimensions, materials, textures, frontMark, sideWordmark, ethernetSocket} = createChatPLCDevice();
   for (const [map, position, width, height, rotation] of [
     [mark, frontMark, 0.4, 0.4, 0],
     [label, sideWordmark, 1.09, 0.27, Math.PI / 2],
@@ -42,7 +38,29 @@ export async function createDeviceRenderer() {
   scene.add(caseGroup);
   const studio = createDeviceStudio({renderer, scene, dimensions});
 
-  // A fixed front view with just enough elevation to see the top edge.
+  return {
+    renderer, scene, caseGroup, materials, ethernetSocket, studio,
+    dispose() {
+      scene.traverse((object) => {
+        if (object instanceof THREE.Mesh) object.geometry.dispose();
+      });
+      materials.forEach((m) => m.dispose());
+      [...textures, mark, label].forEach((t) => t.dispose());
+      studio.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}
+
+// One front-view canvas moves between the carousel and gallery cover.
+export async function createDeviceRenderer() {
+  const canvas = document.createElement("canvas");
+  const device = await createDeviceScene(canvas);
+  if (!device) return null;
+  const {renderer, scene} = device;
+  renderer.setSize(768, 1024, false);
+  const camera = new THREE.PerspectiveCamera(10, 0.75, 0.1, 500);
   camera.position.set(0, 3, 32);
   camera.lookAt(0, 0, 0);
 
@@ -67,14 +85,7 @@ export async function createDeviceRenderer() {
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", restored);
       canvas.remove();
-      scene.traverse((object) => {
-        if (object instanceof THREE.Mesh) object.geometry.dispose();
-      });
-      materials.forEach((m) => m.dispose());
-      [...textures, mark, label].forEach((t) => t.dispose());
-      studio.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
+      device.dispose();
     },
   };
 }

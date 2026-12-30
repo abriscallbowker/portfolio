@@ -29,7 +29,7 @@
 
 .stand::after {
   inset: 0 27% 11%;
-  background: linear-gradient(175deg, #535458 18%, #c3c4c6 60%, #e5e6e7 94%, #b5b5b7);
+  background: linear-gradient(175deg, #535458 18%, #c3c4c6 60%, #e5e6e7 94%);
 }
 
 .classic .stand::before {
@@ -74,7 +74,7 @@
   width: 38%;
   aspect-ratio: 3 / 4;
   background: url("../content/work/chatplc-device.webp") center / contain no-repeat;
-  filter: drop-shadow(0 0.6cqw 0.55cqw #0002);
+  filter: drop-shadow(0 0.6cqw 0.55cqw rgb(0 0 0 / 6%));
 }
 
 .hardware::after {
@@ -82,7 +82,7 @@
   position: absolute;
   inset: 89% 6% 0;
   z-index: -1;
-  background: radial-gradient(ellipse, #0003, transparent 70%);
+  background: radial-gradient(ellipse, rgb(0 0 0 / 10%), transparent 70%);
 }
 
 .classic .bezel {

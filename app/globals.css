@@ -392,14 +392,13 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
     overflow: clip;
   }
 
-  /* Leave room for the caption in short desktop windows. */
+  /* Keep the track visible in short desktop windows. */
   main:has(.work-carousel) {
     padding-top: clamp(12px, 100dvh - 464px, 6rem);
   }
 
   /* Let wheel gestures on the surrounding whitespace reach the track. */
-  main:has(.work-carousel) [data-site-header],
-  .work-carousel + [aria-live] {
+  main:has(.work-carousel) [data-site-header] {
     pointer-events: none;
   }
 
@@ -475,9 +474,8 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   display: none !important;
 }
 
-/* The gallery takes over the selected card and caption. */
-[data-gallery-open] [aria-current="true"] .work-card,
-[data-gallery-open] [data-work-caption] {
+/* The gallery takes over the selected card. */
+[data-gallery-open] .work-card-slot[aria-current="true"] > * {
   visibility: hidden;
 }
 
@@ -495,22 +493,7 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   }
 }
 
-/* Let the cover and caption move across the panel edge before clipping
-   the scrollable gallery to the rounded corners. */
-.work-gallery [data-entering] {
-  overflow: visible;
-}
-
-.work-gallery [data-entering] .work-gallery-media {
-  visibility: hidden;
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .work-gallery-media {
-    transition: opacity 180ms ease-out;
-  }
-
   .work-gallery[open]::backdrop {
     animation: work-backdrop-in 320ms ease-out;
   }
