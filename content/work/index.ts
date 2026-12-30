@@ -8,9 +8,11 @@ import prismWorkflow from "./prism-workflow.webp";
 import prismDataFeeds from "./prism-data-feeds.webp";
 import chatplc from "./chatplc.webp";
 import chatplcDark from "./chatplc-dark.webp";
+import archive from "./archive.webp";
 import caura from "./caura.png";
 
 import type {Article} from "@/lib/writing";
+import archiveArticle from "@/content/writing/archive";
 import cauraArticle from "@/content/writing/caura";
 import maps from "@/content/writing/caura/maps.webp";
 import insurance from "@/content/writing/caura/insurance.webp";
@@ -117,6 +119,16 @@ export const work: ScreenshotItem[] = [
     ],
     image: chatplc,
     alt: "ChatPLC’s new chat screen with the local AI device in front of the monitor.",
+  },
+  {
+    id: "10eb9fcc-5a1d-41ab-9288-6d856a0263f5",
+    title: "Archive",
+    type: "mobile",
+    date: {year: 2025},
+    description: "A private archive for friends & family.",
+    gallery: gallery(archiveArticle),
+    image: archive,
+    alt: "Screenshot of the Archive home screen.",
   },
   {
     id: "c880418a-f70a-4eec-97d7-7a7a13585007",

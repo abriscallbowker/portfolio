@@ -453,6 +453,7 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
 }
 
 .work-viewport[data-dragging],
+.work-viewport[data-selecting],
 .work-viewport[data-wheeling] {
   scroll-snap-type: none;
 }
