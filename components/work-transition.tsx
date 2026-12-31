@@ -2,9 +2,10 @@
 
 import {ViewTransition, type ReactNode} from "react";
 
-export function WorkTransition({part, name, children}: {
-  part: "icon" | "company" | "date" | "device" | "subtitle";
+export function WorkTransition({part, name, share = true, children}: {
+  part: "company" | "device" | "subtitle";
   name: string;
+  share?: boolean;
   children: ReactNode;
 }) {
   // Mobile WebKit can flash when it composites the moving snapshots.
@@ -16,10 +17,10 @@ export function WorkTransition({part, name, children}: {
     <ViewTransition
       name={`work-${part}-${name.replaceAll(" ", "-")}`}
       default="none"
-      share={{
+      share={share ? {
         default: "none",
         "open-work": part === "subtitle" ? "work-subtitle-move" : "work-move",
-      }}
+      } : "none"}
     >
       {children}
     </ViewTransition>
