@@ -8,7 +8,7 @@ export function AboutBio() {
         <a href="https://prax.io" target="_blank" rel="noreferrer" className={linkStyle}>Prax Industries</a>.{" "}
         Working on a diverse range of software, AI agents, and hardware for
         physical industries. Some of the products I&apos;ve helped build include
-        Prism, ChatPLC, and more.
+        Prism and ChatPLC.
       </p>
       <p>
         My love for design started in 2015, when I began selling graphic designs
