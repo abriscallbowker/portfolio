@@ -1,5 +1,20 @@
 import type { NextConfig } from "next";
 
+const development = process.env.NODE_ENV === "development";
+const policy = [
+  "default-src 'self'",
+  // Static Next.js pages include inline hydration scripts and Motion styles.
+  `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
+  "script-src-attr 'none'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(development ? ["connect-src 'self' ws: wss:"] : ["upgrade-insecure-requests"]),
+].join("; ");
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   images: {
@@ -10,6 +25,14 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{
+      source: "/:path*",
+      headers: [
+        {key: "Content-Security-Policy", value: policy},
+        {key: "X-Content-Type-Options", value: "nosniff"},
+        {key: "Referrer-Policy", value: "strict-origin-when-cross-origin"},
+        {key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()"},
+      ],
+    }, {
       source: "/videos/:slug/:name.:hash([a-f0-9]{12}).mp4",
       headers: [{key: "Cache-Control", value: "public, max-age=31536000, immutable"}],
     }];

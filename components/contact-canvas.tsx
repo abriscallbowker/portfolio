@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent} from "react";
+import {useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent} from "react";
 import {CanvasTools, inkColors, type Tool} from "./canvas-tools";
 import styles from "./contact-canvas.module.css";
 
@@ -37,16 +37,21 @@ const greeting: Stroke[] = [
 ];
 
 const storageKey = "contact-canvas:v1";
+const maxStrokes = 1000;
+const maxPathLength = 64_000;
+const maxStoredLength = 1_000_000;
 
 function readCanvas() {
   try {
     const raw = localStorage.getItem(storageKey);
-    if (!raw) return;
+    if (!raw || raw.length > maxStoredLength) return;
     const {strokes, tool, color} = JSON.parse(raw);
     if (tool !== "pen" && tool !== "rectangle" && tool !== "eraser") return;
     const palette = Object.values(inkColors);
     if (!palette.includes(color) || !Array.isArray(strokes)) return;
-    if (!strokes.every((s) => typeof s?.path === "string" && palette.includes(s.color))) return;
+    if (strokes.length > maxStrokes || !strokes.every((s) =>
+      typeof s?.path === "string" && s.path.length <= maxPathLength && palette.includes(s.color)
+    )) return;
 
     // Restore the greeting's identity for Reset and the accessible label.
     const ink = strokes.map((s: Stroke) => s.path === greeting[0].path ? greeting[0] : s);
@@ -69,7 +74,10 @@ export function ContactCanvas() {
   const gesture = useRef<Gesture | null>(null);
   const current = history[index];
 
+  const saved = useMemo(() => JSON.stringify({strokes: current, tool, color}), [current, tool, color]);
+  const tooLarge = saved.length > maxStoredLength;
   const [restored, setRestored] = useState(false);
+  const initialSave = useRef(true);
 
   useLayoutEffect(() => {
     if (restored) return;
@@ -84,13 +92,18 @@ export function ContactCanvas() {
 
   // Save completed edits only. Never overwrite a saved drawing during hydration.
   useEffect(() => {
-    if (!restored) return;
+    if (!restored || tooLarge) return;
+    // Leave a rejected drawing untouched until the visitor edits the canvas.
+    if (initialSave.current) {
+      initialSave.current = false;
+      return;
+    }
     try {
-      localStorage.setItem(storageKey, JSON.stringify({strokes: current, tool, color}));
+      localStorage.setItem(storageKey, saved);
     } catch {
       // Keep drawing usable when storage is disabled or full.
     }
-  }, [restored, current, tool, color]);
+  }, [restored, saved, tooLarge]);
 
   function commit(next: Stroke[]) {
     if (next === current) return;
@@ -125,6 +138,7 @@ export function ContactCanvas() {
 
   function start(event: PointerEvent<SVGSVGElement>) {
     if (gesture.current || event.button !== 0) return;
+    if (tool !== "eraser" && current.length >= maxStrokes) return;
     event.currentTarget.focus({preventScroll: true});
     event.currentTarget.setPointerCapture(event.pointerId);
     const start = point(event);
@@ -150,9 +164,11 @@ export function ContactCanvas() {
       if (active.tool === "rectangle") {
         path = `M${start.x} ${start.y}H${x}V${y}H${start.x}Z`;
       } else {
-        active.path += `Q${last.x} ${last.y} ${(last.x + x) / 2} ${(last.y + y) / 2}`;
+        const curve = `${active.path}Q${last.x} ${last.y} ${(last.x + x) / 2} ${(last.y + y) / 2}`;
+        path = `${curve}L${x} ${y}`;
+        if (path.length > maxPathLength) return;
+        active.path = curve;
         active.last = {x, y};
-        path = `${active.path}L${x} ${y}`;
       }
       active.preview = [...current, {path, color}];
     }
@@ -192,6 +208,12 @@ export function ContactCanvas() {
           ))}
         </g>
       </svg>
+      {(tooLarge || current.length >= maxStrokes) && (
+        <p role="status" className="pointer-events-none relative text-sm">
+          {tooLarge ? "Drawing too large to save. Erase some strokes to save changes."
+            : "Stroke limit reached. Erase some strokes to continue."}
+        </p>
+      )}
       <CanvasTools
         tool={tool}
         color={color}
