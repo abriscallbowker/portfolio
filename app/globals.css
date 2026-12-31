@@ -264,6 +264,21 @@ body {
   width: 48px;
   height: 48px;
   transform: translateZ(0);
+  view-transition-name: detail-nav;
+}
+
+/* Keep the live link's scale animation above the moving project. */
+::view-transition-group(detail-nav) {
+  z-index: 50;
+  animation: none;
+}
+
+::view-transition-old(detail-nav) {
+  display: none;
+}
+
+::view-transition-new(detail-nav) {
+  animation: none;
 }
 
 .home-button {
@@ -368,12 +383,52 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   }
 }
 
+:root {
+  --work-subtitle-duration: 340ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-project-title {
+    view-transition-name: work-project-title;
+  }
+
+  ::view-transition-new(work-project-title) {
+    /* Fall back to the end of the move if snapshot geometry is unavailable. */
+    animation: work-title-in 160ms ease-out var(--work-subtitle-duration) both;
+  }
+}
+
+@keyframes work-title-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Move one copy of the subtitle, preserving its proportions as the box changes. */
+::view-transition-old(.work-subtitle-move) {
+  display: none;
+}
+
+::view-transition-new(.work-subtitle-move) {
+  animation: none;
+  height: 100%;
+  object-fit: contain;
+}
+
+::view-transition-group(.work-subtitle-move) {
+  animation-duration: var(--work-subtitle-duration);
+}
+
 ::view-transition-group(.work-move) {
   animation-duration: 460ms;
+}
+
+::view-transition-group(.work-subtitle-move),
+::view-transition-group(.work-move) {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.work-subtitle-move),
   ::view-transition-group(.work-move),
   ::view-transition-old(.work-move),
   ::view-transition-new(.work-move) {

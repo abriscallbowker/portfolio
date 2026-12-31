@@ -30,8 +30,8 @@ export function WorkList({groups}: {groups: WorkGroup[]}) {
                     <WorkDevice item={item} eager={index === 0 && projectIndex === 0} />
                   </WorkTransition>
                   <span className="sr-only">{item.title}</span>
-                  <WorkTransition part="heading" name={item.id}>
-                    <p className="work-subtitle text-body-sm text-balance text-subdued">{item.description}</p>
+                  <WorkTransition part="subtitle" name={item.id}>
+                    <p className="work-subtitle mx-auto w-fit text-body-sm text-balance text-subdued">{item.description}</p>
                   </WorkTransition>
                 </WorkLink>
               ))}

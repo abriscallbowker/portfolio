@@ -6,8 +6,8 @@ import {WritingSignature} from "@/components/writing-signature";
 import {work} from "@/content/work";
 import {notFound} from "next/navigation";
 
-const projects = work.flatMap(({company, logo, projects}) =>
-  projects.map((item) => ({company, logo, item, slug: item.title.toLowerCase()})),
+const projects = work.flatMap(({company, logo, dates, projects}) =>
+  projects.map((item) => ({company, logo, dates, item, slug: item.title.toLowerCase()})),
 );
 
 export function generateStaticParams() {
@@ -27,7 +27,7 @@ export async function generateMetadata(props: PageProps<"/work/[slug]">) {
 }
 
 export default async function WorkPage(props: PageProps<"/work/[slug]">) {
-  const {company, logo, item} = await getProject(props);
+  const {company, logo, dates, item} = await getProject(props);
   const showProjectTitle = item.title !== company;
   return (
     <div className="flex min-h-full flex-col">
@@ -38,18 +38,20 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
             <WorkCompany
               company={company}
               logo={logo}
-              dates={item.date.end ? `${item.date.year}–${item.date.end}` : String(item.date.year)}
+              dates={dates}
               titleAs={showProjectTitle ? "p" : "h1"}
             />
             <WorkTransition part="device" name={item.id}>
               <WorkDevice item={item} detail eager />
             </WorkTransition>
-            <WorkTransition part="heading" name={item.id}>
-              <div className="flex flex-col items-center gap-2 text-center text-balance">
-                {showProjectTitle && <h1 className="text-heading-3 text-ink">{item.title}</h1>}
+            <div className="flex flex-col items-center gap-2 text-center text-balance">
+              {showProjectTitle && (
+                <h1 className="work-project-title text-heading-3 text-ink">{item.title}</h1>
+              )}
+              <WorkTransition part="subtitle" name={item.id}>
                 <p className="text-body-md text-subdued">{item.description}</p>
-              </div>
-            </WorkTransition>
+              </WorkTransition>
+            </div>
           </header>
           {item.footnote && <small className="text-body-xs text-center text-subdued">{item.footnote}</small>}
           {item.gallery.length > 0 && <WorkGallery item={item} />}
