@@ -4,7 +4,7 @@ import {MediaGhost} from "@/components/media-ghost";
 import {WritingVideo} from "@/components/writing-video";
 import {PHONE_ASPECT, type GalleryMedia, type ScreenshotItem} from "@/lib/screenshot-media";
 import Image from "next/image";
-import {useEffect, useRef, useState, type CSSProperties} from "react";
+import {useEffect, useRef, useState} from "react";
 import {MONITOR_ASPECT, WorkMonitor} from "./work-monitor";
 import WorkShowcase from "./work-showcase";
 import {WorkLogo} from "./work-logo";
@@ -99,43 +99,19 @@ export function WorkDevice({item, eager = false, detail = false}: {
   eager?: boolean;
   detail?: boolean;
 }) {
-  const frame = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!item.hardware) return;
-    const host = frame.current?.querySelector<HTMLElement>("[data-hardware]");
-    if (!host) return;
-    let cancelled = false;
-    let dispose: (() => void) | undefined;
-    import("./chatplc/renderer")
-      .then(({createDeviceRenderer}) => cancelled ? null : createDeviceRenderer())
-      .then((renderer) => {
-        if (cancelled) return renderer?.dispose();
-        dispose = renderer?.dispose;
-        renderer?.draw(host);
-      })
-      .catch(() => {
-        // The static device poster remains visible without WebGL.
-      });
-    return () => {
-      cancelled = true;
-      dispose?.();
-    };
-  }, [item.hardware]);
-
   const aspect = deviceAspect(item);
   const sizes = item.type === "mobile" ? "220px" : "(max-width: 640px) calc(100vw - 32px), 608px";
   const media = <WorkMedia item={item} sizes={sizes} eager={eager} />;
   return (
     <div
-      ref={frame}
-      className="mx-auto w-full"
+      className="relative mx-auto w-full"
       style={{
         aspectRatio: aspect,
         maxWidth: item.type === "mobile" ? (detail ? 440 : 240) * aspect : undefined,
       }}
     >
       {item.type === "monitor" ? (
-        <WorkMonitor hardware={item.hardware} wideBezel={item.wideBezel}>{media}</WorkMonitor>
+        media
       ) : (
         <div className="size-full drop-shadow-md">{media}</div>
       )}
@@ -170,8 +146,8 @@ function WorkMedia({
   const { src, width, height } = image;
   const monitor = item.type === "monitor";
   const loaded = loadedImageSrcs.has(src);
-  // A rectangular placeholder shows through the transparent phone corners.
-  const blur = item.type !== "mobile" && Boolean(image.blurDataURL) && !loaded;
+  // Keep transparent device edges clear during loading.
+  const blur = item.type === "laptop" && Boolean(image.blurDataURL) && !loaded;
 
   return (
     <Image
@@ -180,7 +156,6 @@ function WorkMedia({
       width={width}
       height={height}
       draggable={false}
-      style={monitor ? {"--screen-aspect": width / height} as CSSProperties : undefined}
       unoptimized={monitor}
       loading={eager || loaded ? "eager" : "lazy"}
       decoding="sync"
@@ -189,7 +164,8 @@ function WorkMedia({
       sizes={sizes}
       quality={80}
       onLoad={() => loadedImageSrcs.add(src)}
-      className="pointer-events-none size-full object-cover"
+      // Monitor renders include transparent space below the stand for the ChatPLC device.
+      className={monitor ? "pointer-events-none absolute inset-x-0 top-0 h-auto w-full" : "pointer-events-none size-full object-cover"}
     />
   );
 }

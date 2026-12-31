@@ -4,7 +4,6 @@ import {createDeviceStudio} from "./device-studio";
 import icon from "./icon.svg";
 import wordmark from "./wordmark.webp";
 
-// Share the model, decals and studio lighting across both camera views.
 export async function createDeviceScene(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("webgl2", {alpha: true, antialias: true});
   if (!context) return null;
@@ -52,47 +51,3 @@ export async function createDeviceScene(canvas: HTMLCanvasElement) {
     },
   };
 }
-
-export async function createDeviceRenderer() {
-  const canvas = document.createElement("canvas");
-  const device = await createDeviceScene(canvas);
-  if (!device) return null;
-  const {renderer, scene, caseGroup, studio} = device;
-  const camera = new THREE.PerspectiveCamera(10, 0.75, 0.1, 500);
-  camera.position.set(0, 3, 32);
-  camera.lookAt(0, 0, 0);
-
-  function draw(host: HTMLElement, angle = 0) {
-    if (canvas.parentElement === host && caseGroup.rotation.y === angle) return;
-    if (canvas.parentElement !== host) host.append(canvas);
-    // Match the gallery at rest and use a smaller buffer while turning.
-    const width = angle === 0 ? 768 : 384;
-    if (canvas.width !== width) renderer.setSize(width, width * 4 / 3, false);
-
-    caseGroup.rotation.y = angle;
-    studio.contactShadow.rotation.y = angle;
-    renderer.render(scene, camera);
-  }
-
-  function lost() {
-    canvas.hidden = true;
-  }
-  function restored() {
-    canvas.hidden = false;
-    renderer.render(scene, camera);
-  }
-  canvas.addEventListener("webglcontextlost", lost);
-  canvas.addEventListener("webglcontextrestored", restored);
-
-  return {
-    draw,
-    dispose() {
-      canvas.removeEventListener("webglcontextlost", lost);
-      canvas.removeEventListener("webglcontextrestored", restored);
-      canvas.remove();
-      device.dispose();
-    },
-  };
-}
-
-export type DeviceRenderer = Awaited<ReturnType<typeof createDeviceRenderer>>;
