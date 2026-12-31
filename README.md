@@ -15,6 +15,10 @@ Open the URL printed by Next.js. The launcher uses the first free port from 3000
 
 Run `npm run build` to generate the production pages and `npm start` to serve them.
 
+Use npm and commit `package-lock.json` with dependency changes. Run `npm audit` to check the locked packages. Dependabot checks npm and the optional Python font tools weekly. After a Next.js update, test rapid tab switches and back navigation because `components/frozen-router.tsx` uses a private router context to preserve exiting content.
+
+To regenerate Portfolio Sans, install the font tools in a Python virtual environment with `python3 -m pip install -r scripts/requirements.txt`, then run `python3 scripts/prepare-inter.py`. The site build uses the committed font.
+
 ## Editing content
 
 - **Writing** — Each article has its own folder under `content/writing/`. Edit the article’s `index.ts` and keep its images alongside it. For a new post, copy a folder, set a unique slug and an ISO publication date, then import the article in `content/writing/index.ts` and add it to the array. Posts are sorted by publication date.

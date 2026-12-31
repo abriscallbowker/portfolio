@@ -1,14 +1,14 @@
 "use client";
 
 import {AppearFade} from "@/components/appear";
+import {FrozenRouter} from "@/components/frozen-router";
 import {useGreetingReveal} from "@/components/greeting-reveal";
 import {tabs, useTabDirection} from "@/components/page-tabs";
 import {usePreviousPathname} from "@/components/route-history";
 import {appearFade, tabSlide} from "@/lib/motion";
-import {LayoutRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {AnimatePresence, motion} from "motion/react";
 import {useSelectedLayoutSegment} from "next/navigation";
-import {useContext, useState, type ReactNode} from "react";
+import {useState, type ReactNode} from "react";
 
 const tabSlideVariants = {
   enter: (direction: number) => ({opacity: 0, x: 32 * direction}),
@@ -35,19 +35,6 @@ const workSlideVariants = {
 
 function tabIndex(segment: string | null) {
   return tabs.findIndex((tab) => tab.href === `/${segment ?? ""}`);
-}
-
-function FrozenRouter({children}: {children: ReactNode}) {
-  const context = useContext(LayoutRouterContext);
-  const [frozen] = useState(context);
-
-  if (!frozen) return children;
-
-  return (
-    <LayoutRouterContext.Provider value={frozen}>
-      {children}
-    </LayoutRouterContext.Provider>
-  );
 }
 
 export function SiteEnter({children}: {children: ReactNode}) {
