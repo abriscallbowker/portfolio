@@ -418,11 +418,21 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
 
   ::view-transition-new(work-project-title) {
     /* The subtitle has covered over 98% of its travel by this point. */
-    animation: work-title-in 160ms ease-out calc(var(--work-subtitle-duration) * 0.65) both;
+    animation: work-fade-in 160ms ease-out calc(var(--work-subtitle-duration) * 0.65) both;
+  }
+
+  @supports (-webkit-touch-callout: none) {
+    .work-detail {
+      animation: work-fade-in 250ms ease-out both;
+    }
+
+    .work-project-title {
+      view-transition-name: none;
+    }
   }
 }
 
-@keyframes work-title-in {
+@keyframes work-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
