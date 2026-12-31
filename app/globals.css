@@ -475,6 +475,13 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   }
 }
 
+@media (width < 40rem) {
+  .work-subtitle {
+    /* Keep the 14px line breaks while displaying the text at 13px. */
+    scale: calc(13 / 14);
+  }
+}
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   a:hover .work-subtitle {
     background-image: linear-gradient(105deg, var(--subdued) 43%, #b8b8b8 50%, var(--subdued) 57%);
