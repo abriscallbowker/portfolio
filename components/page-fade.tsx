@@ -3,6 +3,7 @@
 import {AppearFade} from "@/components/appear";
 import {useGreetingReveal} from "@/components/greeting-reveal";
 import {tabs, useTabDirection} from "@/components/page-tabs";
+import {usePreviousPathname} from "@/components/route-history";
 import {appearFade, tabSlide} from "@/lib/motion";
 import {LayoutRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime";
 import {AnimatePresence, motion} from "motion/react";
@@ -51,13 +52,15 @@ function FrozenRouter({children}: {children: ReactNode}) {
 
 export function SiteEnter({children}: {children: ReactNode}) {
   const {played} = useGreetingReveal();
-  const [skipIntro] = useState(played);
+  const previous = usePreviousPathname();
+  // On return from a project only the Work list fades in.
+  const [fadeIn] = useState(played && !previous?.startsWith("/work/"));
 
   return (
     <div className="flex min-h-full flex-col has-[[data-contact]]:min-h-dvh">
       <AppearFade
         delay={0}
-        instant={!skipIntro}
+        instant={!fadeIn}
         className="flex min-h-full flex-1 flex-col"
       >
         {children}
@@ -68,8 +71,10 @@ export function SiteEnter({children}: {children: ReactNode}) {
 
 export function PageFade({children}: {children: ReactNode}) {
   const {played, ready} = useGreetingReveal();
-  const [skipIntro] = useState(played);
+  const previous = usePreviousPathname();
   const segment = useSelectedLayoutSegment();
+  const returningToWork = segment === null && previous?.startsWith("/work/");
+  const [skipIntro] = useState(played && !returningToWork);
   const direction = useTabDirection(tabIndex(segment));
 
   return (

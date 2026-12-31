@@ -22,11 +22,12 @@ function isArticlePath(pathname: string) {
   return Boolean(segment) && pathname !== `/${segment}` && pathname !== `/${segment}/`;
 }
 
-function ScrollToTop() {
+function RouteScroll() {
   const pathname = usePathname();
   const previousPathname = usePreviousPathname();
   const reduceMotion = useReducedMotion();
   const isFirstNavigation = useRef(true);
+  const workScrollY = useRef(0);
 
   useLayoutEffect(() => {
     if ("scrollRestoration" in history) {
@@ -35,28 +36,39 @@ function ScrollToTop() {
   }, []);
 
   useLayoutEffect(() => {
-    const isWritingDetail =
-      firstSegment(pathname) === "writing" && isArticlePath(pathname);
-
+    const workHome = pathname === "/";
+    const workDetail = pathname.startsWith("/work/");
+    const writingDetail = pathname.startsWith("/writing/") && isArticlePath(pathname);
     const returningFromWriting =
       previousPathname?.startsWith("/writing/") && pathname === "/writing";
 
-    if (pathname === "/" || isWritingDetail || returningFromWriting) {
+    if (workHome || workDetail || writingDetail || returningFromWriting) {
       isFirstNavigation.current = false;
-      const resetScroll = () => {
-        const top =
-          window.scrollY ||
-          document.documentElement.scrollTop ||
-          document.body.scrollTop;
-        // Calling scrollTo(0) while already at the top makes iOS Safari
-        // expand the URL bar and shift the visual viewport.
-        if (top <= 0) return;
-        window.scrollTo({top: 0, left: 0, behavior: "instant"});
+      const restoreWork = workHome && previousPathname?.startsWith("/work/");
+      const target = restoreWork ? workScrollY.current : 0;
+      // Settle the destination before the browser captures the shared elements.
+      const positionPage = () => {
+        if (window.scrollY !== target) {
+          window.scrollTo({top: target, left: 0, behavior: "instant"});
+        }
       };
-      resetScroll();
-      // Reassert after the router applies its own navigation scroll handling.
-      const frame = requestAnimationFrame(resetScroll);
-      return () => cancelAnimationFrame(frame);
+      positionPage();
+      // History navigation can apply its own scroll position after the commit.
+      const frame = requestAnimationFrame(positionPage);
+
+      // Record while the full list is mounted. A shorter project page can
+      // clamp the scroll offset before a route change finishes.
+      const rememberWork = () => {
+        workScrollY.current = window.scrollY;
+      };
+      if (workHome) {
+        rememberWork();
+        window.addEventListener("scroll", rememberWork, {passive: true});
+      }
+      return () => {
+        cancelAnimationFrame(frame);
+        if (workHome) window.removeEventListener("scroll", rememberWork);
+      };
     }
 
     if (isFirstNavigation.current) {
@@ -103,7 +115,7 @@ export function RouteHistoryProvider({children}: {children: ReactNode}) {
 
   return (
     <RouteHistoryContext.Provider value={route.previous}>
-      <ScrollToTop />
+      <RouteScroll />
       {children}
     </RouteHistoryContext.Provider>
   );

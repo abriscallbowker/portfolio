@@ -368,161 +368,30 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   }
 }
 
-.work-vertical,
-.work-sticky {
-  display: contents;
+::view-transition-group(.work-move) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.work-viewport {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-@media (min-width: 810px) and (any-pointer: fine) {
-  html:has(.work-carousel) {
-    /* Lock page movement without disabling native vertical edge effects. */
-    overflow: hidden;
-    overscroll-behavior-y: contain;
-  }
-
-  body:has(.work-carousel) {
-    height: 100dvh;
-    overflow: clip;
-  }
-
-  /* Keep the track visible in short desktop windows. */
-  main:has(.work-carousel) {
-    padding-top: clamp(12px, 100dvh - 464px, 6rem);
-  }
-
-  /* Let wheel gestures on the surrounding whitespace reach the track. */
-  main:has(.work-carousel) [data-site-header] {
-    pointer-events: none;
-  }
-
-  main:has(.work-carousel) [data-site-header] :is(a, button, img) {
-    pointer-events: auto;
-  }
-
-  .work-carousel {
-    position: relative;
-    container-type: inline-size;
-    height: var(--track-height);
-  }
-
-  /* Turn the native vertical scroller sideways, including its edge bounce.
-     Extend it one screen above and below the centre of the track. */
-  .work-vertical {
-    display: block;
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 200dvh;
-    height: 100cqw;
-    transform-origin: top left;
-    transform: rotate(-90deg) translateX(-50%);
-    /* Local X would move the cards vertically after rotation. */
-    overflow: hidden auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-  }
-
-  .work-vertical::after {
-    content: "";
-    display: block;
-    height: var(--track-travel);
-  }
-
-  .work-sticky {
-    display: block;
-    position: sticky;
-    top: 0;
-    height: 100%;
-    overflow: clip;
-  }
-
-  .work-viewport {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 100cqw;
-    /* Let vertical gestures reach the rotated parent. */
-    overflow-y: hidden;
-    transform-origin: top left;
-    transform: rotate(90deg) translateY(-50%);
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.work-move),
+  ::view-transition-old(.work-move),
+  ::view-transition-new(.work-move) {
+    animation-duration: 0s;
   }
 }
 
-.work-viewport[data-dragging],
-.work-viewport[data-wheeling] {
-  scroll-snap-type: none;
-}
-
-.work-card-slot {
-  -webkit-tap-highlight-color: transparent;
-}
-
-.work-card-slot:focus {
-  outline: none;
-}
-
-.work-card .work-media {
-  position: relative;
-  transform: var(--projection);
-}
-
-.work-card .work-media[data-type="mobile"]::before {
-  content: "";
-  position: absolute;
-  inset: 0.4% 1%;
-  z-index: -1;
-  border-radius: 16% / 8%;
-  background: linear-gradient(#919194, #39393c 9%, #626266 12%, #424245 24% 78%, #67676b 91%, #969699);
-  box-shadow: inset 0 0 0 1px #17171980;
-  transform: translateX(var(--back-shift, 0px));
-}
-
-.work-card video::-webkit-media-controls {
-  display: none !important;
-}
-
-/* The gallery takes over the selected card. */
-.work-card-slot[data-gallery-source] > * {
-  visibility: hidden;
-}
-
-.work-gallery[data-closing="return"] .work-gallery-media {
-  visibility: hidden;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .work-gallery[open]::backdrop {
-    transition: opacity 160ms cubic-bezier(.22, 1, .36, 1);
-  }
-
-  @starting-style {
-    .work-gallery[open]::backdrop {
-      opacity: 0;
-    }
-  }
-
-  .work-gallery[data-closing="return"]::backdrop {
-    opacity: 0;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  a:hover .work-subtitle {
+    background-image: linear-gradient(105deg, var(--subdued) 43%, #b8b8b8 50%, var(--subdued) 57%);
+    background-size: 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: work-subtitle-shimmer 1100ms ease-in-out;
   }
 }
 
-html[data-work-locked] {
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-
-/* Pin the page independently of the native dialog's open state. WebKit
-   can scroll an overflow-hidden root while transferring focus. */
-html[data-work-locked] body {
-  position: fixed;
-  inset-inline: 0;
-  top: var(--work-page-top);
-  padding-inline-end: var(--work-scrollbar-width, 0px);
+@keyframes work-subtitle-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
 }
