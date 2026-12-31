@@ -2,7 +2,7 @@ import {WorkDevice} from "@/components/work-media";
 import {WorkTransition} from "@/components/work-transition";
 import type {WorkGroup} from "@/content/work";
 import {WorkCompany} from "@/components/work-company";
-import Link from "next/link";
+import {WorkLink} from "@/components/work-link";
 
 export function WorkList({groups}: {groups: WorkGroup[]}) {
   return (
@@ -25,13 +25,7 @@ export function WorkList({groups}: {groups: WorkGroup[]}) {
             </header>
             <div className="flex min-w-0 flex-col items-center gap-10 px-3 sm:px-6">
               {projects.map((item, projectIndex) => (
-                <Link
-                  key={item.id}
-                  scroll={false}
-                  transitionTypes={["open-work"]}
-                  href={`/work/${item.title.toLowerCase()}`}
-                  className="flex w-full max-w-[330px] flex-col gap-5 rounded-lg text-center focus-visible:outline-2 focus-visible:outline-offset-4"
-                >
+                <WorkLink key={item.id} href={`/work/${item.title.toLowerCase()}`}>
                   <WorkTransition part="device" name={item.id}>
                     <WorkDevice item={item} eager={index === 0 && projectIndex === 0} />
                   </WorkTransition>
@@ -39,7 +33,7 @@ export function WorkList({groups}: {groups: WorkGroup[]}) {
                   <WorkTransition part="heading" name={item.id}>
                     <p className="work-subtitle text-body-sm text-balance text-subdued">{item.description}</p>
                   </WorkTransition>
-                </Link>
+                </WorkLink>
               ))}
             </div>
           </section>
