@@ -2,6 +2,7 @@ import {WorkTransition} from "@/components/work-transition";
 import Image from "next/image";
 
 function WorkCompanyIcon({company, logo}: {company: string; logo: string}) {
+  // Safari can capture a blank icon on remount even when the image is cached.
   return (
     <WorkTransition part="icon" name={company}>
       <Image
@@ -9,6 +10,8 @@ function WorkCompanyIcon({company, logo}: {company: string; logo: string}) {
         alt=""
         width={40}
         height={40}
+        loading="eager"
+        decoding="sync"
         className={`size-10 rounded-lg object-cover ${logo === "/icons/prax.webp" ? "bg-inset p-1.5" : ""}`}
       />
     </WorkTransition>
