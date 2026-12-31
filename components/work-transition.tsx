@@ -7,6 +7,11 @@ export function WorkTransition({part, name, children}: {
   name: string;
   children: ReactNode;
 }) {
+  // Mobile WebKit can flash when it composites the moving snapshots.
+  if (typeof CSS !== "undefined" && CSS.supports("-webkit-touch-callout", "none")) {
+    return children;
+  }
+
   return (
     <ViewTransition
       name={`work-${part}-${name.replaceAll(" ", "-")}`}

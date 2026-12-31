@@ -32,7 +32,7 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
   return (
     <div className="flex min-h-full flex-col">
       <NavControl href="/" label="Back to work" icon="home" position="left" />
-      <main className="flex flex-1 flex-col items-center pt-24 pb-16">
+      <main className="work-detail flex flex-1 flex-col items-center pt-24 pb-16">
         <article className="site-column flex w-full flex-col gap-8 px-4">
           <header className="flex flex-col gap-8">
             <WorkCompany
