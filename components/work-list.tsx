@@ -7,10 +7,10 @@ import {WorkLink} from "@/components/work-link";
 export function WorkList({groups}: {groups: WorkGroup[]}) {
   return (
     <div className="site-column px-4 pt-2">
-      <div className="relative flex flex-col gap-20 px-px py-4 [--company-width:9rem] sm:[--company-width:10rem]">
+      <div className="relative flex flex-col gap-20 pr-px py-4 [--company-width:9rem] sm:[--company-width:10rem]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 border-x border-ink/5 [mask-image:linear-gradient(transparent,black_2rem,black_calc(100%-2rem),transparent)]"
+          className="pointer-events-none absolute inset-0 border-r border-ink/5 [mask-image:linear-gradient(transparent,black_2rem,black_calc(100%-2rem),transparent)]"
         >
           <div className="ml-[var(--company-width)] h-full w-px bg-ink/5" />
         </div>
@@ -20,7 +20,7 @@ export function WorkList({groups}: {groups: WorkGroup[]}) {
             aria-label={company}
             className="grid grid-cols-[var(--company-width)_minmax(0,1fr)] items-start"
           >
-            <header className="pl-2 sm:pl-4">
+            <header>
               <WorkCompany company={company} logo={logo} dates={dates} />
             </header>
             <div className="flex min-w-0 flex-col items-center gap-10 px-3 sm:px-6">
