@@ -7,10 +7,8 @@ import {useEffect, useState, useSyncExternalStore} from "react";
 
 const NAME = `I'm ${site.name}.`;
 
-export const greetingReveal = {
-  stagger: 0.035,
-  duration: 0.3,
-} as const;
+const REVEAL_MS = 1000;
+const CHARACTER_MS = 300; // Matches greeting-reveal in globals.css.
 
 function greetingForHour(hour: number) {
   if (hour >= 4 && hour < 12) return "Good morning,";
@@ -20,11 +18,6 @@ function greetingForHour(hour: number) {
 
 function greetingLine(greeting: string) {
   return greeting ? `${greeting} ${NAME}` : "";
-}
-
-function greetingRevealMs(length: number) {
-  if (length === 0) return 0;
-  return ((length - 1) * greetingReveal.stagger + greetingReveal.duration) * 1000;
 }
 
 // Render an empty greeting on the server until the visitor’s local time is available.
@@ -41,19 +34,19 @@ export function Greeting() {
   useEffect(() => {
     if (skipIntro) return;
 
-    const line = greetingLine(greeting);
-    if (!line) return;
+    if (!greeting) return;
 
     if (reduceMotion) {
       complete();
       return;
     }
 
-    const id = window.setTimeout(complete, greetingRevealMs(line.length));
+    const id = window.setTimeout(complete, REVEAL_MS);
     return () => window.clearTimeout(id);
   }, [complete, greeting, reduceMotion, skipIntro]);
 
   const line = greetingLine(greeting);
+  const staggerMs = (REVEAL_MS - CHARACTER_MS) / Math.max(1, line.length - 1);
   const reveal = Boolean(line && !skipIntro && !reduceMotion);
 
   return (
@@ -68,7 +61,7 @@ export function Greeting() {
                   <span
                     className="greeting__character"
                     key={index}
-                    style={{animationDelay: `${(start + index) * greetingReveal.stagger}s`}}
+                    style={{animationDelay: `${(start + index) * staggerMs}ms`}}
                   >
                     {character}
                   </span>
