@@ -9,7 +9,7 @@ export function WorkTransition({part, name, children}: {
     <ViewTransition
       name={`work-${part}-${name.replaceAll(" ", "-")}`}
       default="none"
-      share="work-move"
+      share={{default: "none", "open-work": "work-move"}}
     >
       {children}
     </ViewTransition>

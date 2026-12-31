@@ -1,4 +1,4 @@
-import {WorkCompanyIcon} from "@/components/work-company-icon";
+import {WorkCompany} from "@/components/work-company";
 import {WorkTransition} from "@/components/work-transition";
 import {NavControl} from "@/components/nav-control";
 import {WorkDevice, WorkGallery} from "@/components/work-media";
@@ -28,34 +28,30 @@ export async function generateMetadata(props: PageProps<"/work/[slug]">) {
 
 export default async function WorkPage(props: PageProps<"/work/[slug]">) {
   const {company, logo, item} = await getProject(props);
+  const showProjectTitle = item.title !== company;
   return (
     <div className="flex min-h-full flex-col">
       <NavControl href="/" label="Back to work" icon="home" position="left" />
       <main className="flex flex-1 flex-col items-center pt-24 pb-16">
         <article className="site-column flex w-full flex-col gap-8 px-4">
           <header className="flex flex-col gap-8">
-            <div className="flex items-center justify-between gap-3 text-overline text-subdued">
-              <div className="flex items-center gap-3">
-                <WorkCompanyIcon company={company} logo={logo} />
-                <WorkTransition part="company" name={company}>
-                  <span>{company}</span>
-                </WorkTransition>
-              </div>
-              <WorkTransition part="date" name={company}>
-                <span>{item.date.year}{item.date.end && `–${item.date.end}`}</span>
-              </WorkTransition>
-            </div>
+            <WorkCompany
+              company={company}
+              logo={logo}
+              dates={item.date.end ? `${item.date.year}–${item.date.end}` : String(item.date.year)}
+              titleAs={showProjectTitle ? "p" : "h1"}
+            />
+            <WorkTransition part="device" name={item.id}>
+              <WorkDevice item={item} detail eager />
+            </WorkTransition>
             <WorkTransition part="heading" name={item.id}>
-              <div className="flex flex-col gap-2">
-                <h1 className="text-heading-1 text-ink">{item.title}</h1>
+              <div className="flex flex-col items-center gap-2 text-center text-balance">
+                {showProjectTitle && <h1 className="text-heading-3 text-ink">{item.title}</h1>}
                 <p className="text-body-md text-subdued">{item.description}</p>
               </div>
             </WorkTransition>
           </header>
-          <WorkTransition part="device" name={item.id}>
-            <WorkDevice item={item} detail eager />
-          </WorkTransition>
-          {item.footnote && <small className="text-body-xs text-subdued">{item.footnote}</small>}
+          {item.footnote && <small className="text-body-xs text-center text-subdued">{item.footnote}</small>}
           {item.gallery.length > 0 && <WorkGallery item={item} />}
           <WritingSignature key={item.id} />
         </article>

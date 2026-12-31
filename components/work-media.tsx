@@ -169,8 +169,9 @@ function WorkMedia({
 
   const { src, width, height } = image;
   const monitor = item.type === "monitor";
+  const loaded = loadedImageSrcs.has(src);
   // A rectangular placeholder shows through the transparent phone corners.
-  const blur = item.type !== "mobile" && Boolean(image.blurDataURL) && !loadedImageSrcs.has(src);
+  const blur = item.type !== "mobile" && Boolean(image.blurDataURL) && !loaded;
 
   return (
     <Image
@@ -181,7 +182,7 @@ function WorkMedia({
       draggable={false}
       style={monitor ? {"--screen-aspect": width / height} as CSSProperties : undefined}
       unoptimized={monitor}
-      loading={eager ? "eager" : "lazy"}
+      loading={eager || loaded ? "eager" : "lazy"}
       decoding="sync"
       placeholder={blur ? "blur" : "empty"}
       blurDataURL={blur ? image.blurDataURL : undefined}

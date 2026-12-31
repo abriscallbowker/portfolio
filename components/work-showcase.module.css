@@ -104,7 +104,7 @@
     transform: scale(1);
   }
 }
-@container showcase (max-width: 700px) {
+@container showcase (max-width: 520px) {
   .tabs {
     grid-auto-columns: max-content;
     overflow-x: auto;
@@ -115,18 +115,6 @@
     min-height: 40px;
     padding: 4px 16px;
     white-space: nowrap;
-  }
-  .panel {
-    height: min(80cqi, 450px);
-  }
-  .viewport[data-brand="ChatPLC"] {
-    inset: 16px auto auto 18px;
-    height: calc(100% - 16px + var(--mockup-bleed) + 2px);
-    aspect-ratio: 16 / 9;
-  }
-}
-@container showcase (max-width: 520px) {
-  .tabs button {
     font-size: 13px;
   }
 }

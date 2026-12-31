@@ -28,8 +28,9 @@ const GreetingRevealContext = createContext<GreetingRevealContextValue>({
 export function GreetingRevealProvider({children}: {children: ReactNode}) {
   const pathname = usePathname();
   const wasOnSite = useRef(false);
-  const [played, setPlayed] = useState(false);
-  const [ready, setReady] = useState(false);
+  // Skip the greeting on return even if the visitor opened a project directly.
+  const [played, setPlayed] = useState(() => pathname.startsWith("/work/"));
+  const [ready, setReady] = useState(played);
 
   useEffect(() => {
     const onSite = isTabPath(pathname);
