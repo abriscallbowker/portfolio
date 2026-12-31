@@ -50,7 +50,7 @@ export function WorkLink({href, children}: {href: string; children: ReactNode}) 
       <span
         ref={tooltip}
         aria-hidden="true"
-        className="work-tooltip pointer-events-none fixed top-0 left-0 z-50 rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-background shadow-sm select-none"
+        className="work-tooltip pointer-events-none fixed top-0 left-0 z-50 rounded-full px-3 py-1.5 text-xs font-medium text-ink select-none"
       >
         View
       </span>
