@@ -11,6 +11,7 @@ const MotionLink = motion.create(Link);
 type TabBarProps = {
   href: string;
   "aria-label": string;
+  "aria-keyshortcuts"?: string;
   children: ReactNode;
   className?: string;
 };
@@ -18,6 +19,7 @@ type TabBarProps = {
 export function TabBar({
   href,
   "aria-label": ariaLabel,
+  "aria-keyshortcuts": ariaKeyShortcuts,
   children,
   className = "",
 }: TabBarProps) {
@@ -26,6 +28,7 @@ export function TabBar({
       href={href}
       scroll={false}
       aria-label={ariaLabel}
+      aria-keyshortcuts={ariaKeyShortcuts}
       className={["tab-bar", "origin-center", className].filter(Boolean).join(" ")}
       animate={{scale: 1}}
       transition={appearScale}

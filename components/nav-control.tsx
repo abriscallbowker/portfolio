@@ -38,6 +38,8 @@ export function NavControl({
   const href = previousTab?.href ?? defaultHref;
   const label = previousTab?.label ?? defaultLabel;
   const shortcut = shortcutForIcon[icon];
+  const showCommandB =
+    mounted && icon === "home" && navigator.platform.startsWith("Mac") && navigator.maxTouchPoints < 2;
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -49,7 +51,10 @@ export function NavControl({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.defaultPrevented || event.ctrlKey || event.altKey) return;
+      const commandB =
+        showCommandB && event.metaKey && !event.shiftKey && event.key.toLowerCase() === "b";
+      if (event.metaKey && !commandB) return;
       const target = event.target;
       if (
         target instanceof HTMLElement &&
@@ -70,7 +75,7 @@ export function NavControl({
         router.push(previousPathname, {scroll: false});
         return;
       }
-      if (!pressed) return;
+      if (!pressed && !commandB) return;
 
       event.preventDefault();
       router.push(href, {scroll: false});
@@ -78,7 +83,7 @@ export function NavControl({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [href, icon, previousPathname, router, shortcut]);
+  }, [href, icon, previousPathname, router, shortcut, showCommandB]);
 
   // Keep viewport positioning outside the article and its animation layers.
   // Only the inner link scales; the fixed shell keeps a stable compositor layer.
@@ -86,9 +91,22 @@ export function NavControl({
 
   return createPortal(
     <div className={scrolled ? "home-button-shell is-scrolled" : "home-button-shell"}>
-      <TabBar href={href} aria-label={label} className="home-button">
+      <TabBar
+        href={href}
+        aria-label={label}
+        aria-keyshortcuts={showCommandB ? "Meta+B H" : shortcut}
+        className="home-button"
+      >
         {icon === "info" ? <InfoIcon /> : icon === "close" ? <CloseIcon /> : <HomeIcon />}
       </TabBar>
+      {showCommandB && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-full mt-2 text-center font-sans text-sm font-medium leading-none opacity-20"
+        >
+          ⌘B
+        </span>
+      )}
     </div>,
     document.body,
   );
