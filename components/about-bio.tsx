@@ -8,14 +8,14 @@ export function AboutBio() {
         <a href="https://prax.io" target="_blank" rel="noreferrer" className={linkStyle}>Prax Industries</a>.{" "}
         Working on a diverse range of software, AI agents, and hardware for
         physical industries. Some of the products I&apos;ve helped build include
-        Prism, ChatPLC, and more.
+        Prism and ChatPLC.
       </p>
       <p>
         My love for design started in 2015, when I began selling graphic designs
         on Shutterstock. In 2020, I discovered product design. From 2021 to 2024,
         I worked at <a href="https://caura.com" target="_blank" rel="noreferrer" className={linkStyle}>Caura</a>,
         a startup building a mobile app to help drivers better
-        manage their vehicle, where I ended up leading product and design.
+        manage their vehicles, where I ended up leading product and design.
       </p>
       <p>
         After leaving Caura, I explored building my own products under my own
