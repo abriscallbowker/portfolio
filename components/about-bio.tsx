@@ -15,7 +15,7 @@ export function AboutBio() {
         on Shutterstock. In 2020, I discovered product design. From 2021 to 2024,
         I worked at <a href="https://caura.com" target="_blank" rel="noreferrer" className={linkStyle}>Caura</a>,
         a startup building a mobile app to help drivers better
-        manage their vehicle, where I ended up leading product and design.
+        manage their vehicles, where I ended up leading product and design.
       </p>
       <p>
         After leaving Caura, I explored building my own products under my own
