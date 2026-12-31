@@ -51,21 +51,19 @@ export function CanvasTools({tool, color, onColor, onTool, drawing, undo, redo, 
 
   return (
     <div className={styles.tools} role="group" aria-label="Canvas tools" inert={drawing}>
-      {(tool === "pen" || tool === "rectangle") && (
-        <div className={styles.colors} role="group" aria-label="Ink color">
-          {Object.entries(inkColors).map(([name, value]) => (
-            <button
-              key={name}
-              type="button"
-              title={name}
-              aria-label={name}
-              aria-pressed={value === color}
-              style={{color: value}}
-              onClick={() => onColor(value)}
-            />
-          ))}
-        </div>
-      )}
+      <div className={styles.colors} role="group" aria-label="Ink color" inert={tool === "eraser"}>
+        {Object.entries(inkColors).map(([name, value]) => (
+          <button
+            key={name}
+            type="button"
+            title={name}
+            aria-label={name}
+            aria-pressed={value === color}
+            style={{color: value}}
+            onClick={() => onColor(value)}
+          />
+        ))}
+      </div>
       {tools.map(({id, name, key, Icon}) => (
         <button
           key={id}
