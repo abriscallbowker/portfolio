@@ -11,8 +11,6 @@ export type ScreenshotItem = {
   id: string;
   title: string;
   type: "mobile" | "laptop" | "monitor";
-  hardware?: "chatplc";
-  wideBezel?: boolean;
   description?: string;
   footnote?: string;
   closingLogo?: ShowcaseBrand;

@@ -1,9 +1,9 @@
 import type {GalleryMedia, ScreenshotItem} from "@/lib/screenshot-media";
-import prism from "./prism.webp";
-import chatplcDark from "./chatplc-dark.webp";
+import prism from "./prism-monitor.webp";
+import chatplc from "./chatplc-monitor.webp";
 import archive from "./archive.webp";
 import caura from "./caura.png";
-import jpmorgan from "./jpmorgan.webp";
+import jpmorgan from "./jpmorgan-monitor.webp";
 
 import type {Article} from "@/lib/writing";
 import archiveArticle from "@/content/writing/archive";
@@ -54,10 +54,9 @@ export const work: WorkGroup[] = [
         title: "ChatPLC",
         closingLogo: "ChatPLC",
         type: "monitor",
-        hardware: "chatplc",
         description: "Local AI for debugging industrial equipment.",
         gallery: [{type: "showcase", brand: "ChatPLC"}],
-        image: chatplcDark,
+        image: chatplc,
         alt: "ChatPLC’s new chat screen in dark mode with the local AI device in front of the monitor.",
       },
     ],
@@ -103,7 +102,6 @@ export const work: WorkGroup[] = [
         id: "27b46277-6348-4f7c-aa55-93c92fe7a230",
         title: "JPMorgan",
         type: "monitor",
-        wideBezel: true,
         description: "Automated reconciliation workflow for FX trades.",
         footnote: "Visual reference, not accurate proprietary workflow",
         gallery: [],
