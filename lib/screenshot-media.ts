@@ -13,7 +13,6 @@ export type ScreenshotItem = {
   type: "mobile" | "laptop" | "monitor";
   hardware?: "chatplc";
   wideBezel?: boolean;
-  date: {year: number; end?: number | "Present"};
   description?: string;
   footnote?: string;
   closingLogo?: ShowcaseBrand;

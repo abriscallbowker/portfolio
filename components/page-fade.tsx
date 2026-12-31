@@ -82,7 +82,7 @@ export function PageFade({children}: {children: ReactNode}) {
       className="w-full has-[[data-contact]]:flex has-[[data-contact]]:flex-1 has-[[data-contact]]:flex-col"
       initial={skipIntro ? false : {opacity: 0}}
       animate={{opacity: ready ? 1 : 0}}
-      transition={appearFade}
+      transition={returningToWork ? {...appearFade, duration: 1.7} : appearFade}
       style={{pointerEvents: ready ? undefined : "none"}}
     >
       <div className="relative grid w-full flex-1 grid-cols-1 grid-rows-1 overflow-x-clip [overflow-anchor:none]">
