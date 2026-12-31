@@ -267,7 +267,7 @@ body {
   view-transition-name: detail-nav;
 }
 
-/* Keep the live link's scale animation above the moving project. */
+/* Keep the navigation above the moving project. */
 ::view-transition-group(detail-nav) {
   z-index: 50;
   animation: none;
@@ -279,6 +279,30 @@ body {
 
 ::view-transition-new(detail-nav) {
   animation: none;
+}
+
+@keyframes home-button-in {
+  from { scale: 0.5; }
+  to { scale: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Direct visits and navigation without a view transition. */
+  .home-button {
+    animation: home-button-in 350ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  @supports selector(:active-view-transition) {
+    /* Keep the captured link full-size while its entrance clock runs out.
+       Removing the animation here would restart it after the transition. */
+    :root:active-view-transition .home-button {
+      scale: 1 !important;
+    }
+
+    ::view-transition-new(detail-nav) {
+      animation: home-button-in 350ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
 }
 
 .home-button {

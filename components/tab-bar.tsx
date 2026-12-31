@@ -27,7 +27,6 @@ export function TabBar({
       scroll={false}
       aria-label={ariaLabel}
       className={["tab-bar", "origin-center", className].filter(Boolean).join(" ")}
-      initial={{scale: 0.5}}
       animate={{scale: 1}}
       transition={appearScale}
       whileHover={{
