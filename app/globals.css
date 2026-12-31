@@ -482,17 +482,21 @@ body:has([data-contact]) .progressive-blur-wrap--bottom {
   }
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  a:hover .work-subtitle {
-    background-image: linear-gradient(105deg, var(--subdued) 43%, #b8b8b8 50%, var(--subdued) 57%);
-    background-size: 250% 100%;
-    background-clip: text;
-    color: transparent;
-    animation: work-subtitle-shimmer 1100ms ease-in-out;
-  }
+.work-tooltip {
+  scale: 0;
 }
 
-@keyframes work-subtitle-shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: 0 0; }
+.work-tooltip[data-open] {
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-tooltip {
+    --tooltip-spring: linear(0, 0.23 8%, 0.66 17%, 0.97 26%, 1.09 35%, 1.1 40%, 1.06 50%, 1 64%, 0.99 74%, 1);
+    transition: scale 100ms ease-in;
+  }
+
+  .work-tooltip[data-open] {
+    transition: scale 400ms var(--tooltip-spring) 300ms;
+  }
 }
