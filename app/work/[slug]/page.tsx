@@ -46,7 +46,17 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
             </WorkTransition>
             <div className="flex flex-col items-center gap-2 text-center text-balance">
               {showProjectTitle && (
-                <h1 className="work-project-title text-heading-3 text-ink">{item.title}</h1>
+                <h1 className="work-project-title text-heading-3 text-ink" aria-label={item.title}>
+                  {Array.from(item.title, (character, index) => (
+                    <span
+                      key={index}
+                      aria-hidden="true"
+                      style={{animationDelay: `calc(var(--work-subtitle-duration) * 0.65 + ${index * 30}ms)`}}
+                    >
+                      {character}
+                    </span>
+                  ))}
+                </h1>
               )}
               <WorkTransition part="subtitle" name={item.id}>
                 <p className="text-body-md text-subdued">{item.description}</p>

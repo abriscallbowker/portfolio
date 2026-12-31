@@ -44,6 +44,7 @@
   transform: var(--placement) rotateX(-95deg);
   background: linear-gradient(#f4f4f5, #b8b9ba);
   box-shadow: 0 0 2cqw #0003;
+  clip-path: inset(-4cqw 0);
 }
 
 .base::before,
