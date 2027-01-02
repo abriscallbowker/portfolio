@@ -33,10 +33,11 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
-  margin-inline: auto;
   display: grid;
   place-items: center;
-  width: 96px;
+  width: 100%;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
   height: var(--handle-height);
   background: transparent;
   cursor: grab;
@@ -49,6 +50,10 @@
   height: 5px;
   border-radius: 99px;
   background: #ccc;
+}
+
+.handle:focus-visible span {
+  background: var(--subdued);
 }
 
 .handle:active {
