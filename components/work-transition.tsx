@@ -1,5 +1,6 @@
 "use client";
 
+import {useWorkModal} from "@/lib/use-media-query";
 import {ViewTransition, type ReactNode} from "react";
 
 export function WorkTransition({part, name, share = true, children}: {
@@ -8,8 +9,10 @@ export function WorkTransition({part, name, share = true, children}: {
   share?: boolean;
   children: ReactNode;
 }) {
-  // Mobile WebKit can flash when it composites the moving snapshots.
-  if (typeof CSS !== "undefined" && CSS.supports("-webkit-touch-callout", "none")) {
+  // The sheet and list coexist, so they can't share transition names.
+  // Mobile WebKit can also flash when it composites moving snapshots.
+  const modal = useWorkModal();
+  if (modal || (typeof CSS !== "undefined" && CSS.supports("-webkit-touch-callout", "none"))) {
     return children;
   }
 

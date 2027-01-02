@@ -1,10 +1,17 @@
+"use client";
+
 import {PageFade, SiteEnter} from "@/components/page-fade";
 import {ProfileIntro} from "@/components/profile-intro";
 import {SiteFooter} from "@/components/site-footer";
 import {WritingFilterProvider} from "@/components/writing-filter";
-import type {ReactNode} from "react";
+import {useWorkModal} from "@/lib/use-media-query";
+import {usePathname} from "next/navigation";
 
-export default function SiteLayout({children}: {children: ReactNode}) {
+export default function SiteLayout({children, project}: LayoutProps<"/">) {
+  const viewingProject = usePathname().startsWith("/work/");
+  const modal = useWorkModal();
+  if (viewingProject && !modal) return project;
+
   return (
     <WritingFilterProvider>
       <SiteEnter>
@@ -17,8 +24,9 @@ export default function SiteLayout({children}: {children: ReactNode}) {
           </div>
           <PageFade>{children}</PageFade>
         </main>
-        <SiteFooter />
+        {!viewingProject && <SiteFooter />}
       </SiteEnter>
+      {viewingProject && project}
     </WritingFilterProvider>
   );
 }
