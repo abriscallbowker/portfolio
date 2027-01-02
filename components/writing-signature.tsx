@@ -28,8 +28,16 @@ const strokes = [
     duration: 0.65, delay: 1.94,
   },
   {
-    d: "M266 74 l1 -2",
-    duration: 0.06, delay: 2.68,
+    d: "M299 16 Q280 51 267 83",
+    duration: 0.2, delay: 2.68,
+  },
+  {
+    d: "M263 37 C259 19 346 -7 326 21 C316 34 290 43 284 44 C325 31 351 49 299 71 C282 78 252 84 258 75 C268 63 319 69 350 53",
+    duration: 0.65, delay: 2.92,
+  },
+  {
+    d: "M341 72 l1 -2",
+    duration: 0.06, delay: 3.66,
   },
 ];
 
@@ -39,9 +47,9 @@ export function WritingSignature() {
   return (
     <motion.svg
       role="img"
-      aria-label="Alex B."
-      viewBox="0 0 280 108"
-      className="mx-auto mt-24 w-64 max-w-full text-ink opacity-25 sm:w-72"
+      aria-label="Alex BB."
+      viewBox="0 0 358 108"
+      className="mx-auto mt-24 w-82 max-w-full text-ink opacity-25 sm:w-92"
       fill="none"
       stroke="currentColor"
       strokeWidth="2.8"
