@@ -1,10 +1,21 @@
 "use client";
 
+import {usePreviousPathname} from "@/components/route-history";
+import {useWorkModal} from "@/lib/use-media-query";
 import Link from "next/link";
-import {useEffect, useRef, type PointerEvent, type ReactNode} from "react";
+import {useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode} from "react";
 
 export function WorkLink({href, children}: {href: string; children: ReactNode}) {
+  const modal = useWorkModal();
+  const previous = usePreviousPathname();
+  const link = useRef<HTMLAnchorElement>(null);
   const tooltip = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    if (modal && previous === href && document.activeElement === document.body) {
+      link.current?.focus({preventScroll: true});
+    }
+  }, [href, modal, previous]);
 
   function positionTooltip({pointerType, buttons, clientX, clientY}: PointerEvent) {
     const label = tooltip.current;
@@ -32,9 +43,11 @@ export function WorkLink({href, children}: {href: string; children: ReactNode}) 
 
   return (
     <Link
+      ref={link}
       href={href}
+      aria-haspopup={modal ? "dialog" : undefined}
       scroll={false}
-      transitionTypes={["open-work"]}
+      transitionTypes={modal ? undefined : ["open-work"]}
       onPointerDown={hideTooltip}
       onPointerMove={positionTooltip}
       onPointerLeave={hideTooltip}
@@ -47,13 +60,15 @@ export function WorkLink({href, children}: {href: string; children: ReactNode}) 
       className="flex w-full max-w-[330px] flex-col gap-5 rounded-lg text-center focus-visible:outline-2 focus-visible:outline-offset-4"
     >
       {children}
-      <span
-        ref={tooltip}
-        aria-hidden="true"
-        className="work-tooltip pointer-events-none fixed top-0 left-0 z-50 rounded-full px-3 py-1.5 text-xs font-medium text-ink select-none"
-      >
-        View
-      </span>
+      {!modal && (
+        <span
+          ref={tooltip}
+          aria-hidden="true"
+          className="work-tooltip pointer-events-none fixed top-0 left-0 z-50 rounded-full px-3 py-1.5 text-xs font-medium text-ink select-none"
+        >
+          View
+        </span>
+      )}
     </Link>
   );
 }

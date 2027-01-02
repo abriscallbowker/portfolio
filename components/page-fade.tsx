@@ -6,6 +6,7 @@ import {useGreetingReveal} from "@/components/greeting-reveal";
 import {tabs, useTabDirection} from "@/components/page-tabs";
 import {usePreviousPathname} from "@/components/route-history";
 import {appearFade, tabSlide} from "@/lib/motion";
+import {useWorkModal} from "@/lib/use-media-query";
 import {AnimatePresence, motion} from "motion/react";
 import {useSelectedLayoutSegment} from "next/navigation";
 import {useState, type ReactNode} from "react";
@@ -40,7 +41,7 @@ function tabIndex(segment: string | null) {
 export function SiteEnter({children}: {children: ReactNode}) {
   const {played} = useGreetingReveal();
   const previous = usePreviousPathname();
-  // On return from a project only the Work list fades in.
+  // Keep the site header stable when returning from a project.
   const [fadeIn] = useState(played && !previous?.startsWith("/work/"));
 
   return (
@@ -60,8 +61,9 @@ export function PageFade({children}: {children: ReactNode}) {
   const {played, ready} = useGreetingReveal();
   const previous = usePreviousPathname();
   const segment = useSelectedLayoutSegment();
-  const returningToWork = segment === null && previous?.startsWith("/work/");
-  const [skipIntro] = useState(played && !returningToWork);
+  const modal = useWorkModal();
+  const returningFromFullPage = !modal && segment === null && previous?.startsWith("/work/");
+  const [skipIntro] = useState(played && !returningFromFullPage);
   const direction = useTabDirection(tabIndex(segment));
 
   return (
@@ -69,7 +71,7 @@ export function PageFade({children}: {children: ReactNode}) {
       className="w-full has-[[data-contact]]:flex has-[[data-contact]]:flex-1 has-[[data-contact]]:flex-col"
       initial={skipIntro ? false : {opacity: 0}}
       animate={{opacity: ready ? 1 : 0}}
-      transition={returningToWork ? {...appearFade, duration: 1.7} : appearFade}
+      transition={returningFromFullPage ? {...appearFade, duration: 1.7} : appearFade}
       style={{pointerEvents: ready ? undefined : "none"}}
     >
       <div className="relative grid w-full flex-1 grid-cols-1 grid-rows-1 overflow-x-clip [overflow-anchor:none]">

@@ -1,5 +1,6 @@
 "use client";
 
+import {useWorkModal} from "@/lib/use-media-query";
 import {useReducedMotion} from "motion/react";
 import {usePathname} from "next/navigation";
 import {
@@ -24,6 +25,8 @@ function isArticlePath(pathname: string) {
 
 function RouteScroll() {
   const pathname = usePathname();
+  const modal = useWorkModal();
+  const workBehindSheet = modal && pathname.startsWith("/work/");
   const previousPathname = usePreviousPathname();
   const reduceMotion = useReducedMotion();
   const isFirstNavigation = useRef(true);
@@ -45,7 +48,7 @@ function RouteScroll() {
     if (workHome || workDetail || writingDetail || returningFromWriting) {
       isFirstNavigation.current = false;
       const restoreWork = workHome && previousPathname?.startsWith("/work/");
-      const target = restoreWork ? workScrollY.current : 0;
+      const target = restoreWork || workBehindSheet ? workScrollY.current : 0;
       // Settle the destination before the browser captures the shared elements.
       const positionPage = () => {
         if (window.scrollY !== target) {
@@ -87,7 +90,7 @@ function RouteScroll() {
       left: 0,
       behavior: reduceMotion ? "auto" : "smooth",
     });
-  }, [pathname, previousPathname, reduceMotion]);
+  }, [pathname, previousPathname, reduceMotion, workBehindSheet]);
 
   return null;
 }

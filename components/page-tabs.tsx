@@ -30,7 +30,8 @@ const HOVER_GROW = 0.28;
 type TabMetrics = {left: number; width: number};
 
 export function PageTabs() {
-  const pathname = usePathname();
+  const path = usePathname();
+  const pathname = path.startsWith("/work/") ? "/" : path;
   const navRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [metrics, setMetrics] = useState<TabMetrics[]>([]);
