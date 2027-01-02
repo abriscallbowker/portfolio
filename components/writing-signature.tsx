@@ -2,6 +2,8 @@
 
 import {motion, useReducedMotion} from "motion/react";
 
+const playbackRate = 2.4;
+
 const strokes = [
   {
     d: "M5 94 C26 92 76 9 85 12 C92 15 58 105 79 90",
@@ -24,12 +26,16 @@ const strokes = [
     duration: 0.2, delay: 1.7,
   },
   {
-    d: "M190 39 C185 21 271 -8 252 20 C243 33 216 44 210 45 C249 32 277 49 226 72 C210 79 179 86 185 77 C194 65 243 70 272 56",
-    duration: 0.65, delay: 1.94,
+    d: "M190 39 C185 21 271 -8 252 20 C243 33 216 44 210 45 C251 31 260 55 220 74 C201 83 182 85 189 77 C201 65 266 79 284 13 Q263 51 251 83",
+    duration: 0.9, delay: 1.94,
   },
   {
-    d: "M266 74 l1 -2",
-    duration: 0.06, delay: 2.68,
+    d: "M251 34 C250 17 329 -6 310 21 C300 35 274 43 268 44 C308 31 332 50 282 72 C262 81 235 84 243 75 C254 63 301 71 334 53",
+    duration: 0.65, delay: 2.88,
+  },
+  {
+    d: "M325 72 l1 -2",
+    duration: 0.06, delay: 3.62,
   },
 ];
 
@@ -39,9 +45,9 @@ export function WritingSignature() {
   return (
     <motion.svg
       role="img"
-      aria-label="Alex B."
-      viewBox="0 0 280 108"
-      className="mx-auto mt-24 w-64 max-w-full text-ink opacity-25 sm:w-72"
+      aria-label="Alex BB."
+      viewBox="0 0 342 108"
+      className="mx-auto mt-24 w-78 max-w-full text-ink opacity-25 sm:w-88"
       fill="none"
       stroke="currentColor"
       strokeWidth="2.8"
@@ -61,10 +67,10 @@ export function WritingSignature() {
             signed: {pathLength: 1, pathSpacing: 2, opacity: 1},
           }}
           transition={reduceMotion ? {duration: 0} : {
-            duration: duration / 2,
-            delay: delay / 2,
+            duration: duration / playbackRate,
+            delay: delay / playbackRate,
             ease: "easeInOut",
-            opacity: {duration: 0.015, delay: delay / 2},
+            opacity: {duration: 0.015, delay: delay / playbackRate},
           }}
         />
       ))}
