@@ -17,5 +17,5 @@ export function usePrefersReducedMotion() {
 }
 
 export function useWorkModal() {
-  return useMediaQuery("(width < 810px)");
+  return useMediaQuery("(width < 1200px)");
 }

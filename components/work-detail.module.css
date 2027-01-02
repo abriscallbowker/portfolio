@@ -21,7 +21,12 @@
 }
 
 .dialog::backdrop {
-  background: transparent;
+  background: var(--background);
+}
+
+.dialog:is([data-dragging], [data-closing])::backdrop {
+  opacity: 0;
+  transition-delay: 0s;
 }
 
 .handle {
@@ -61,6 +66,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .dialog::backdrop {
+    transition: opacity 150ms ease-out 50ms;
+  }
+
   .dialog {
     transition: transform 360ms cubic-bezier(.22, 1, .36, 1);
   }
@@ -77,6 +86,10 @@
   @starting-style {
     .dialog[open] {
       transform: translateY(100%);
+    }
+
+    .dialog[open]::backdrop {
+      opacity: 0;
     }
   }
 }
